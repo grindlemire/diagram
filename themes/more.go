@@ -45,22 +45,38 @@ var Blueprint = derive(Light, "blueprint", Palette{
 })
 
 func derive(base *Theme, name string, p Palette) *Theme {
-	t := *base
+	t := base.Clone()
 	t.Name = name
 	t.Palette = p
-	t.GroupFills = append([]Color(nil), base.GroupFills...)
-	return &t
+	return t
+}
+
+// Clone returns a copy of t that shares nothing with it, so a theme can be
+// changed without changing the one it started from:
+//
+//	t := themes.Light.Clone()
+//	t.GroupFills[0] = themes.Hex("#fef3c7")
+//
+// Copying the struct (*themes.Light) instead shares GroupFills and Dark
+// with the original.
+func (t *Theme) Clone() *Theme {
+	c := *t
+	c.GroupFills = append([]Color(nil), t.GroupFills...)
+	if t.Dark != nil {
+		d := *t.Dark
+		c.Dark = &d
+	}
+	return &c
 }
 
 // Auto returns a theme that uses light's palette and switches to dark's
-// palette when the viewer prefers a dark colour scheme. Only SVG output
-// can switch; PNG and draw.io output use the light palette. Everything but
-// the palette comes from light.
+// palette when the viewer prefers a dark colour scheme. SVG and HTML
+// output can switch; PNG and draw.io output use the light palette.
+// Everything but the palette comes from light.
 func Auto(light, dark *Theme) *Theme {
-	t := *light
+	t := light.Clone()
 	t.Name = light.Name + "+" + dark.Name
 	p := dark.Palette
 	t.Dark = &p
-	t.GroupFills = append([]Color(nil), light.GroupFills...)
-	return &t
+	return t
 }

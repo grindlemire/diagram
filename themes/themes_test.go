@@ -43,3 +43,20 @@ func TestHex(t *testing.T) {
 		}
 	}
 }
+
+func TestCloneSharesNothing(t *testing.T) {
+	want := Light.GroupFills[0]
+	c := Light.Clone()
+	c.GroupFills[0] = Hex("#ff0000")
+	c.Palette[Accent] = color.RGBA{1, 2, 3, 255}
+	if Light.GroupFills[0] != want {
+		t.Error("changing a clone's GroupFills changed Light")
+	}
+
+	auto := Auto(Light, Dark)
+	ac := auto.Clone()
+	ac.Dark[Accent] = color.RGBA{1, 2, 3, 255}
+	if auto.Dark[Accent] == ac.Dark[Accent] {
+		t.Error("changing a clone's Dark palette changed the original")
+	}
+}

@@ -8,9 +8,9 @@ import (
 	"github.com/grindlemire/diagram/themes"
 )
 
-// twoEdges lays out A, a wall, and C in a row with the edges A→C and
-// A→Wall, and sketches them.
-func twoEdges(t *testing.T) *router {
+// twoEdges lays out A, a wall, and C in a row with the edges A→C, labelled
+// label, and A→Wall, and sketches them.
+func twoEdges(t *testing.T, label string) *router {
 	t.Helper()
 	d := model.New("test")
 	c := &model.Element{Kind: model.KindCanvas, Parent: d.Root, Diagram: d}
@@ -25,6 +25,7 @@ func twoEdges(t *testing.T) *router {
 	for i, to := range []*model.Element{ns[2], ns[1]} {
 		d.Edges = append(d.Edges, &model.Edge{From: ns[0], To: to, Src: model.Src{File: "x.go", Line: i + 1}})
 	}
+	d.Edges[0].Label = label
 	res, err := layout.Layout(d, themes.Light)
 	if err != nil {
 		t.Fatal(err)
@@ -46,7 +47,7 @@ func (r *router) segsOf(i int) int {
 // When choosing sides again finds no route, the edge keeps its earlier
 // route, and the other edges must still see it.
 func TestReselectFailureKeepsTheRoute(t *testing.T) {
-	r := twoEdges(t)
+	r := twoEdges(t, "")
 	j := r.jobs[0]
 	want := r.segsOf(j.i)
 	if want == 0 || j.err != nil {
@@ -60,5 +61,35 @@ func TestReselectFailureKeepsTheRoute(t *testing.T) {
 	}
 	if got := r.segsOf(j.i); got != want {
 		t.Errorf("A→C has %d recorded segments after a failed reselect, want %d", got, want)
+	}
+}
+
+// Checking whether a route is clean must leave the routing state as it
+// found it, label included.
+func TestCleanKeepsTheLabel(t *testing.T) {
+	r := twoEdges(t, "calls")
+	if err := (&Session{r}).Finish(); err != nil {
+		t.Fatal(err)
+	}
+	j := r.jobs[0]
+	labels := func() int {
+		n := 0
+		for _, i := range r.labelEdge {
+			if i == j.i {
+				n++
+			}
+		}
+		return n
+	}
+	before, segs := labels(), r.segsOf(j.i)
+	if before == 0 {
+		t.Fatal("A→C's label isn't recorded to begin with")
+	}
+	r.clean(j)
+	if got := labels(); got != before {
+		t.Errorf("A→C has %d recorded labels after clean, want %d", got, before)
+	}
+	if got := r.segsOf(j.i); got != segs {
+		t.Errorf("A→C has %d recorded segments after clean, want %d", got, segs)
 	}
 }

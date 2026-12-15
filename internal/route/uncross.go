@@ -138,11 +138,14 @@ func (r *router) diagramTally() tally {
 	return t
 }
 
-// clean reports whether j's route touches no obstacle.
+// clean reports whether j's route touches no obstacle. It takes j's own
+// segments and label out while it looks, and puts both back.
 func (r *router) clean(j *job) bool {
+	labels, owners := r.labels, r.labelEdge
 	r.removeEdge(j.i)
 	ok := r.measurePath(j, j.e.Points).ok
 	r.addPath(j.i, j.e.Points)
+	r.labels, r.labelEdge = labels, owners
 	return ok
 }
 

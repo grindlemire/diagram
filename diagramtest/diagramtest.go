@@ -152,15 +152,24 @@ func Golden(t testing.TB, d *diagram.Diagram, opts ...Option) {
 		default:
 			problem = err.Error()
 		}
-		if werr := os.MkdirAll(filepath.Dir(gotPath), 0o755); werr == nil {
-			werr = os.WriteFile(gotPath, buf.Bytes(), 0o644)
+		wrote := "\twrote the new output to " + gotPath + "\n" +
+			"\tto see the difference, open both files side by side (in a browser for SVG and HTML, in draw.io for .drawio)\n"
+		if err := writeGot(gotPath, buf.Bytes()); err != nil {
+			wrote = fmt.Sprintf("\tcould not write the new output to %s: %v\n", gotPath, err)
 		}
-		t.Errorf("diagramtest: %v\n"+
-			"\twrote the new output to %s\n"+
-			"\tto see the difference, open both files side by side (in a browser for SVG and HTML, in draw.io for .drawio)\n"+
+		t.Errorf("diagramtest: %v\n%s"+
 			"\tto accept the new output, rerun with -diagram.update or DIAGRAM_UPDATE=1, e.g.\n"+
-			"\t\tgo test -run '^%s$' -diagram.update", problem, gotPath, runPattern(t.Name()))
+			"\t\tgo test -run '^%s$' -diagram.update", problem, wrote, runPattern(t.Name()))
 	}
+}
+
+// writeGot saves the rendered output next to the golden file it differs
+// from.
+func writeGot(path string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, data, 0o644)
 }
 
 func render(d *diagram.Diagram, format string, buf *bytes.Buffer) error {

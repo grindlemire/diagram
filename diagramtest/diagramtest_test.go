@@ -133,6 +133,29 @@ func TestGoldenMismatch(t *testing.T) {
 	}
 }
 
+func TestGoldenMismatchCannotWrite(t *testing.T) {
+	t.Chdir(t.TempDir())
+	setUpdate(t, true)
+	golden(t, "TestFlow", sample("API"))
+	setUpdate(t, false)
+	// A directory where the .got file goes makes writing it fail.
+	if err := os.MkdirAll("testdata/TestFlow.got.svg", 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	f := golden(t, "TestFlow", sample("Gateway"))
+	if len(f.errors) != 1 {
+		t.Fatalf("want one error, got %v", f.errors)
+	}
+	msg := f.errors[0]
+	if !strings.Contains(msg, "could not write the new output to testdata/TestFlow.got.svg") {
+		t.Errorf("message does not report the failed write:\n%s", msg)
+	}
+	if strings.Contains(msg, "wrote the new output") {
+		t.Errorf("message claims the output was written:\n%s", msg)
+	}
+}
+
 func TestGoldenMissing(t *testing.T) {
 	t.Chdir(t.TempDir())
 	f := golden(t, "TestNew", sample("API"), Formats("drawio"))

@@ -392,8 +392,9 @@ func (r *renderer) image(v *scene.Image) {
 }
 
 // symbol wraps an icon in a <symbol>. SVG icons keep their content
-// verbatim with IDs prefixed so icons can't collide; the root element's
-// presentation attributes move to an inner <g>.
+// verbatim with IDs prefixed and stylesheets scoped to the symbol, so
+// icons can't collide; the root element's presentation attributes move to
+// an inner <g>.
 func symbol(id string, ic *icons.Icon) string {
 	if ic.Kind() == icons.PNG {
 		w, h := ic.Size()
@@ -401,7 +402,7 @@ func symbol(id string, ic *icons.Icon) string {
 			id, num.Fmt(w), num.Fmt(h), num.Fmt(w), num.Fmt(h), base64.StdEncoding.EncodeToString(ic.Data()))
 	}
 	attrs, inner := splitRoot(ic.Data())
-	inner = prefixIDs(inner, id+"-")
+	inner = prefixIDs(inner, id+"-", "#"+id)
 	vb := ic.ViewBox()
 	return fmt.Sprintf(`<symbol id="%s" viewBox="%s %s %s %s"><g%s>%s</g></symbol>`+"\n",
 		id, num.Fmt(vb[0]), num.Fmt(vb[1]), num.Fmt(vb[2]), num.Fmt(vb[3]), attrs, strings.TrimSpace(inner))
@@ -410,8 +411,8 @@ func symbol(id string, ic *icons.Icon) string {
 // rootSkip lists root attributes that don't belong on the inner group.
 var rootSkip = map[string]bool{"width": true, "height": true, "viewBox": true, "x": true, "y": true, "version": true, "preserveAspectRatio": true, "id": true, "class": true}
 
-// splitRoot returns the root <svg> element's presentation attributes and
-// the raw markup between its start and end tags.
+// splitRoot returns the root <svg> element's presentation and namespace
+// attributes and the raw markup between its start and end tags.
 func splitRoot(data []byte) (attrs, inner string) {
 	dec := xml.NewDecoder(bytes.NewReader(data))
 	for {
@@ -426,7 +427,10 @@ func splitRoot(data []byte) (attrs, inner string) {
 		start := dec.InputOffset()
 		var b strings.Builder
 		for _, a := range se.Attr {
-			if a.Name.Space == "xmlns" || a.Name.Local == "xmlns" || rootSkip[a.Name.Local] {
+			// The default namespace is the document's own. Prefixed
+			// declarations (xmlns:xlink) stay, since the copied markup
+			// uses them.
+			if a.Name.Space == "" && (a.Name.Local == "xmlns" || rootSkip[a.Name.Local]) {
 				continue
 			}
 			name := a.Name.Local
@@ -442,19 +446,6 @@ func splitRoot(data []byte) (attrs, inner string) {
 		}
 		return b.String(), string(rest[:end])
 	}
-}
-
-var (
-	idAttrRe = regexp.MustCompile(`\bid="([^"]+)"`)
-	hrefRe   = regexp.MustCompile(`((?:xlink:)?href)="#([^"]+)"`)
-	urlRe    = regexp.MustCompile(`url\(\s*['"]?#([^'")\s]+)['"]?\s*\)`)
-)
-
-func prefixIDs(s, prefix string) string {
-	s = idAttrRe.ReplaceAllString(s, `id="`+prefix+`$1"`)
-	s = hrefRe.ReplaceAllString(s, `$1="#`+prefix+`$2"`)
-	s = urlRe.ReplaceAllString(s, `url(#`+prefix+`$1)`)
-	return s
 }
 
 func (r *renderer) css(opt Options) (string, error) {

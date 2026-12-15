@@ -597,3 +597,16 @@ func TestIDsAvoidReserved(t *testing.T) {
 		t.Errorf("unnamed page called %q", f.Diagrams[0].Name)
 	}
 }
+
+func TestBadPageWritesNothing(t *testing.T) {
+	d := model.New("Good")
+	node(d.Root, "A")
+	var buf bytes.Buffer
+	err := Render(&buf, []Page{{Name: "good", Result: lay(t, d)}, {Name: "bad"}})
+	if err == nil || !strings.Contains(err.Error(), "page 2: no layout") {
+		t.Fatalf("err = %v", err)
+	}
+	if buf.Len() > 0 {
+		t.Errorf("wrote %d bytes before failing", buf.Len())
+	}
+}

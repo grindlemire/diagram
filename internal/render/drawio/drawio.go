@@ -30,14 +30,17 @@ type Page struct {
 	Margin float64        // empty space around the diagram
 }
 
-// Render writes pages as one uncompressed .drawio file.
+// Render writes pages as one uncompressed .drawio file. It checks every
+// page before writing anything, so a bad page leaves w untouched.
 func Render(w io.Writer, pages []Page) error {
-	bw := bufio.NewWriter(w)
-	fmt.Fprintf(bw, "<mxfile host=\"diagram\" pages=\"%d\">\n", len(pages))
 	for i, p := range pages {
 		if p.Result == nil || p.Result.Theme == nil {
 			return fmt.Errorf("drawio: page %d: no layout", i+1)
 		}
+	}
+	bw := bufio.NewWriter(w)
+	fmt.Fprintf(bw, "<mxfile host=\"diagram\" pages=\"%d\">\n", len(pages))
+	for i, p := range pages {
 		pw := &pageWriter{
 			w: bw, res: p.Result, t: p.Result.Theme, m: p.Margin,
 			ids:  map[*layout.Box]string{},
@@ -773,7 +776,23 @@ var (
 )
 
 // esc escapes an XML attribute value.
-func esc(s string) string { return attrEsc.Replace(s) }
+func esc(s string) string { return attrEsc.Replace(xmlChars(s)) }
 
 // escHTML escapes text inside an HTML label.
-func escHTML(s string) string { return htmlEsc.Replace(s) }
+func escHTML(s string) string { return htmlEsc.Replace(xmlChars(s)) }
+
+// xmlChars replaces the characters XML 1.0 can't hold, control characters
+// other than tab, newline and carriage return among them, with U+FFFD, as
+// encoding/xml's EscapeText does for the SVG output.
+func xmlChars(s string) string {
+	return strings.Map(func(r rune) rune {
+		switch {
+		case r == '\t', r == '\n', r == '\r',
+			r >= 0x20 && r <= 0xD7FF,
+			r >= 0xE000 && r <= 0xFFFD,
+			r >= 0x10000 && r <= 0x10FFFF:
+			return r
+		}
+		return '\uFFFD'
+	}, s)
+}

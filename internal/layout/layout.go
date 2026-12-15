@@ -135,7 +135,8 @@ type Edge struct {
 	Points    []model.Point // polyline from source border to target border
 	ExitSide  model.Side
 	EnterSide model.Side
-	Rounded   bool // draw bends with Theme.EdgeCornerRad
+	Rounded   bool    // draw bends with rounded corners
+	Radius    float64 // corner radius when Rounded
 
 	Color     themes.Color
 	Width     float64
@@ -143,7 +144,8 @@ type Edge struct {
 	Head      model.Arrow
 	Tail      model.Arrow
 	Label     *Line
-	LabelRect Rect // background pill; zero W when there's no label
+	LabelRect Rect         // background pill; zero W when there's no label
+	LabelFill themes.Color // background pill colour
 }
 
 // Result is a laid-out diagram.

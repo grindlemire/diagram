@@ -366,7 +366,7 @@ func edge(t *themes.Theme, e *layout.Edge) scene.Item {
 	}
 	r := 0.0
 	if e.Rounded {
-		r = t.EdgeCornerRad
+		r = e.Radius
 	}
 	g.Items = append(g.Items, &scene.Shape{Path: polyline(pts, r), Paint: line})
 	g.Items = append(g.Items, heads...)
@@ -538,7 +538,7 @@ func arrow(k model.Arrow, prev, tip model.Point, size float64, col themes.Color,
 func label(t *themes.Theme, e *layout.Edge) scene.Item {
 	r := e.LabelRect
 	return &scene.Group{Class: classes("edge-label", e.E.Style.Names), Meta: &scene.Meta{Kind: scene.KindLabel, For: e.E.ID}, Items: []scene.Item{
-		&scene.Rect{X: r.X, Y: r.Y, W: r.W, H: r.H, R: r.H / 2, Paint: scene.Paint{Fill: t.EdgeLabelFill}},
+		&scene.Rect{X: r.X, Y: r.Y, W: r.W, H: r.H, R: r.H / 2, Paint: scene.Paint{Fill: e.LabelFill}},
 		textItem(*e.Label),
 	}}
 }

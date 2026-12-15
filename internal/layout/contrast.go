@@ -35,22 +35,12 @@ func (l *layouter) textColors(e *model.Element, fill, defText themes.Color, look
 	if label.IsZero() {
 		label = defText
 	}
-	f, ok := literal(fill)
+	text, bgs, ok := l.readableOn(fill, label)
 	if !ok {
 		return label, desc
 	}
 	pals := l.palettes()
-	bgs := make([]color.RGBA, len(pals))
-	for i, p := range pals {
-		bgs[i] = over(f, p[themes.Background])
-	}
-	if f.A != 0xff && worst(label, pals, bgs) >= minTextContrast {
-		return label, desc
-	}
-	text, bg := darkText, bgs[0]
-	if worstOf(lightText, bgs) > worstOf(darkText, bgs) {
-		text = lightText
-	}
+	bg := bgs[0]
 	for _, b := range bgs[1:] {
 		if contrast(text, b) < contrast(text, bg) {
 			bg = b
@@ -64,6 +54,31 @@ func (l *layouter) textColors(e *model.Element, fill, defText themes.Color, look
 		look.IconColor = rgb(text)
 	}
 	return label, desc
+}
+
+// readableOn picks dark or white text for a literal fill, whichever
+// contrasts more, and returns it with the fill as it looks over the
+// theme's background in each palette. ok is false when text in colour
+// would already read well there: on a token fill, which themes pair with
+// readable text, or a translucent fill the theme's colours show through.
+func (l *layouter) readableOn(fill, text themes.Color) (pick color.RGBA, bgs []color.RGBA, ok bool) {
+	f, lit := literal(fill)
+	if !lit {
+		return pick, nil, false
+	}
+	pals := l.palettes()
+	bgs = make([]color.RGBA, len(pals))
+	for i, p := range pals {
+		bgs[i] = over(f, p[themes.Background])
+	}
+	if f.A != 0xff && worst(text, pals, bgs) >= minTextContrast {
+		return pick, nil, false
+	}
+	pick = darkText
+	if worstOf(lightText, bgs) > worstOf(darkText, bgs) {
+		pick = lightText
+	}
+	return pick, bgs, true
 }
 
 // palettes lists the palettes the theme can be shown in.

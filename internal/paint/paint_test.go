@@ -15,7 +15,7 @@ func pt(x, y float64) model.Point { return model.Point{X: x, Y: y} }
 // paintEdge paints an edge along pts and returns its line and arrowheads.
 func paintEdge(t *testing.T, pts []model.Point, head, tail model.Arrow) (scene.Path, []scene.Item) {
 	t.Helper()
-	e := &layout.Edge{E: &model.Edge{}, Points: pts, Rounded: true, Head: head, Tail: tail, Width: 1.5, Color: themes.Of(themes.Muted)}
+	e := &layout.Edge{E: &model.Edge{}, Points: pts, Rounded: true, Radius: themes.Light.EdgeCornerRad, Head: head, Tail: tail, Width: 1.5, Color: themes.Of(themes.Muted)}
 	g := edge(themes.Light, e).(*scene.Group)
 	return g.Items[0].(*scene.Shape).Path, g.Items[1:]
 }

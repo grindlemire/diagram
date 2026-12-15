@@ -361,6 +361,10 @@ func (l *layouter) edge(e *model.Edge) *Edge {
 		E: e, From: l.res.ByEl[e.From], To: l.res.ByEl[e.To],
 		Color: s.Stroke, Width: s.StrokeWidth.V, Dash: s.Dash,
 		Head: e.Head, Tail: e.Tail, Rounded: !e.Straight,
+		Radius: s.Radius.Or(t.EdgeCornerRad), LabelFill: s.Fill,
+	}
+	if out.LabelFill.IsZero() {
+		out.LabelFill = t.EdgeLabelFill
 	}
 	if out.Head == model.ArrowUnset {
 		out.Head = model.ArrowTriangle
@@ -377,6 +381,9 @@ func (l *layouter) edge(e *model.Edge) *Edge {
 		col := e.Style.TextColor
 		if col.IsZero() {
 			col = t.EdgeLabelText
+			if text, _, ok := l.readableOn(out.LabelFill, col); ok {
+				col = rgb(text)
+			}
 		}
 		out.Label = &Line{Text: e.Label, Size: size, Weight: w, Anchor: AnchorMiddle, Width: text.FaceFor(w).Width(e.Label, size), Color: col}
 	}

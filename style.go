@@ -68,7 +68,9 @@ func Style(opts ...StyleOption) StyleOption {
 	return out
 }
 
-// Fill sets the background colour.
+// Fill sets the background colour: a node's or group's, or the
+// background of an edge's label. Text on a literal fill turns dark or
+// white to stay readable unless TextColor sets it.
 func Fill(c Color) StyleOption {
 	return styleFn(func(s *model.Style, x *ctx) {
 		if x.checkColor("Fill", c) {
@@ -104,7 +106,9 @@ func StrokeWidth(px float64) StyleOption {
 	})
 }
 
-// Radius sets the corner radius.
+// Radius sets the corner radius: of a node's or group's box, or of an
+// edge's bends. Radius(0) gives an edge sharp corners; the theme's
+// EdgeCornerRad is the default.
 func Radius(px float64) StyleOption {
 	return styleFn(func(s *model.Style, x *ctx) {
 		if x.checkLen("Radius", px) {

@@ -528,8 +528,12 @@ func (pw *pageWriter) edge(e *layout.Edge) {
 	st := &style{}
 	if e.Rounded {
 		st.add("edgeStyle", "orthogonalEdgeStyle")
-		st.add("rounded", "1")
-		st.add("arcSize", num.Fmt(2*t.EdgeCornerRad))
+		if e.Radius > 0 {
+			st.add("rounded", "1")
+			st.add("arcSize", num.Fmt(2*e.Radius))
+		} else {
+			st.add("rounded", "0")
+		}
 		st.add("orthogonalLoop", "1")
 		st.add("jettySize", "auto")
 	} else {
@@ -562,7 +566,7 @@ func (pw *pageWriter) edge(e *layout.Edge) {
 	labelled := false
 	if e.Label != nil {
 		value = pw.richText(st, []layout.Line{*e.Label})
-		pw.colorKey(st, "labelBackgroundColor", "", t.EdgeLabelFill)
+		pw.colorKey(st, "labelBackgroundColor", "", e.LabelFill)
 		// draw.io pads its label background equally on every side; split
 		// the difference between our horizontal and vertical padding.
 		st.add("labelPadding", num.Fmt((t.LabelPaddingX+t.LabelPaddingY)/2))

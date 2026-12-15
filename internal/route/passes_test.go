@@ -93,3 +93,20 @@ func TestCleanKeepsTheLabel(t *testing.T) {
 		t.Errorf("A→C has %d recorded segments after clean, want %d", got, segs)
 	}
 }
+
+// Every measure of a routing must count a crossing with a diagonal
+// straight edge the same way.
+func TestCrossingCountsAgree(t *testing.T) {
+	r := twoEdges(t, "")
+	r.jobs[0].e.Points = []model.Point{{X: 0, Y: 0}, {X: 100, Y: 100}}
+	r.jobs[1].e.Points = []model.Point{{X: 0, Y: 50}, {X: 100, Y: 50}}
+	if got := r.tangle(r.jobs[0], r.jobs[1]); got != crossCost {
+		t.Errorf("tangle = %v, want %v", got, crossCost)
+	}
+	if got := r.diagramTally().crossings; got != 1 {
+		t.Errorf("diagramTally counts %d crossings, want 1", got)
+	}
+	if got, want := r.score(), float64(crossCost); got != want {
+		t.Errorf("score = %v, want %v", got, want)
+	}
+}

@@ -127,7 +127,7 @@ func (r *router) diagramTally() tally {
 			pb := jb.e.Points
 			for i := 0; i+1 < len(pa); i++ {
 				for k := 0; k+1 < len(pb); k++ {
-					if properCross(pa[i], pa[i+1], pb[k], pb[k+1]) {
+					if crossesAny(pa[i], pa[i+1], pb[k], pb[k+1]) {
 						t.crossings++
 					}
 					t.onTop += nearLen(pa[i], pa[i+1], pb[k], pb[k+1], onTopDist)

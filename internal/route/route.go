@@ -580,7 +580,7 @@ func (r *router) score() float64 {
 			pb := jb.e.Points
 			for i := 0; i+1 < len(pa); i++ {
 				for k := 0; k+1 < len(pb); k++ {
-					if properCross(pa[i], pa[i+1], pb[k], pb[k+1]) {
+					if crossesAny(pa[i], pa[i+1], pb[k], pb[k+1]) {
 						s += crossCost
 					}
 				}

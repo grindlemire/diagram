@@ -208,9 +208,59 @@ func before(a, b *member) int {
 }
 
 func (r *router) nudgeCluster(g []*member, vertical bool) {
-	// Order: by pairwise preference, falling back to the current
-	// coordinate and then declaration order (insertion sort, as the
-	// preference isn't always transitive).
+	// Where each segment can go.
+	span := map[*member][2]float64{}
+	for _, m := range g {
+		if m.fixed {
+			span[m] = [2]float64{m.c, m.c}
+			continue
+		}
+		lo, hi := r.freeRange(m, vertical)
+		span[m] = [2]float64{lo, hi}
+	}
+	// The lanes follow the order the turns prefer, which keeps them from
+	// crossing. When that order can't pull the segments apart, as when a
+	// segment can only move to the side the turns put the other on, they
+	// follow where the segments can go instead: a crossing is easier to
+	// follow than two lines drawn on top of each other.
+	turnOrder := laneOrder(g, before)
+	if r.spreadLanes(turnOrder, span, vertical) {
+		return
+	}
+	reachOrder := laneOrder(g, func(a, b *member) int {
+		if p := reach(a, b, span[a], span[b]); p != 0 {
+			return p
+		}
+		return before(a, b)
+	})
+	if !slices.Equal(reachOrder, turnOrder) {
+		r.spreadLanes(reachOrder, span, vertical)
+	}
+}
+
+// reach says a must sit on b's smaller side (+1) or larger side (-1),
+// given the ranges sa and sb they can move in, when one of them can't get
+// past the other's place and the other can go further; 0 when either
+// side would do.
+func reach(a, b *member, sa, sb [2]float64) int {
+	must := func(a, b *member, sa, sb [2]float64) bool {
+		return sa[1] <= b.c+eps && sb[1] > sa[1]+eps || sb[0] >= a.c-eps && sa[0] < sb[0]-eps
+	}
+	first, second := must(a, b, sa, sb), must(b, a, sb, sa)
+	switch {
+	case first && !second:
+		return 1
+	case second && !first:
+		return -1
+	}
+	return 0
+}
+
+// laneOrder orders a cluster's segments by the pairwise preference pref,
+// falling back to the current coordinate and then declaration order
+// (insertion sort, as the preference isn't always transitive). Fixed
+// segments can't move, so they keep their place in the order.
+func laneOrder(g []*member, pref func(a, b *member) int) []*member {
 	base := func(a, b *member) bool {
 		if a.c != b.c {
 			return a.c < b.c
@@ -224,7 +274,7 @@ func (r *router) nudgeCluster(g []*member, vertical bool) {
 	for _, m := range g {
 		at := len(sorted)
 		for i, o := range sorted {
-			p := before(m, o)
+			p := pref(m, o)
 			if p > 0 || p == 0 && base(m, o) {
 				at = i
 				break
@@ -232,7 +282,6 @@ func (r *router) nudgeCluster(g []*member, vertical bool) {
 		}
 		sorted = slices.Insert(sorted, at, m)
 	}
-	// Fixed segments can't move, so they keep their place in the order.
 	var fixedCs []float64
 	for _, m := range sorted {
 		if m.fixed {
@@ -252,22 +301,23 @@ func (r *router) nudgeCluster(g []*member, vertical bool) {
 			return 0
 		})
 	}
+	return sorted
+}
 
+// spreadLanes moves the segments, in order, into lanes: centred in the
+// room they share, or if that adds conflicts, as it can when the centre
+// is far from where they run, around where they are, but then no closer
+// than ParallelOffset, since that try is for pulling apart lines that run
+// on top of each other, not for squeezing them. It reports whether it
+// moved any.
+func (r *router) spreadLanes(sorted []*member, span map[*member][2]float64, vertical bool) bool {
 	n := len(sorted)
 	lo, hi := make([]float64, n), make([]float64, n)
-	for i, m := range sorted {
-		if m.fixed {
-			lo[i], hi[i] = m.c, m.c
-			continue
-		}
-		lo[i], hi[i] = r.freeRange(m, vertical)
-	}
 	targets := make([]float64, n)
-	for i, m := range sorted {
-		targets[i] = m.c
-	}
 	fixed := make([]bool, n)
 	for i, m := range sorted {
+		lo[i], hi[i] = span[m][0], span[m][1]
+		targets[i] = m.c
 		fixed[i] = m.fixed
 	}
 	// Lanes spread evenly across the room the movable segments share,
@@ -286,9 +336,21 @@ func (r *router) nudgeCluster(g []*member, vertical bool) {
 		sp0 = math.Max(sp0, math.Min(maxLane, (room1-room0)/float64(n+1)))
 		centre = (room0 + room1) / 2
 	}
+	if r.applyLanes(sorted, targets, lo, hi, fixed, sp0, 2.5, centre, vertical) {
+		return true
+	}
+	return !math.IsNaN(centre) &&
+		r.applyLanes(sorted, targets, lo, hi, fixed, sp0, r.t.ParallelOffset, math.NaN(), vertical)
+}
+
+// applyLanes places the cluster's segments in lanes from sp0 down to
+// minSp apart, centred at centre (NaN: around where they run), and moves
+// them there unless that adds conflicts. It reports whether it moved any.
+func (r *router) applyLanes(sorted []*member, targets, lo, hi []float64, fixed []bool, sp0, minSp, centre float64, vertical bool) bool {
+	lo, hi, fixed = slices.Clone(lo), slices.Clone(hi), slices.Clone(fixed)
 	var pos []float64
 	for pos == nil {
-		for sp := sp0; sp >= 2.5 && pos == nil; sp *= 0.75 {
+		for sp := sp0; sp >= minSp-eps && pos == nil; sp *= 0.75 {
 			pos = placeTracks(sorted, targets, lo, hi, fixed, sp, centre)
 		}
 		if pos != nil {
@@ -309,7 +371,14 @@ func (r *router) nudgeCluster(g []*member, vertical bool) {
 		lo[k], hi[k] = targets[k], targets[k]
 	}
 	if pos == nil {
-		return
+		return false
+	}
+	moves := false
+	for i, m := range sorted {
+		moves = moves || !fixed[i] && pos[i] != m.c
+	}
+	if !moves {
+		return false
 	}
 	// Apply, keeping the moves only if they add no crossings.
 	type saved struct {
@@ -352,16 +421,17 @@ func (r *router) nudgeCluster(g []*member, vertical bool) {
 			o.j.e.Points = o.pts
 		}
 		for i, m := range sorted {
-			if en := m.port; en != nil && !fixed[i] {
+			if en := m.port; en != nil && !fixed[i] && pos[i] != m.c {
 				en.pos -= pos[i] - m.c
 				en.point = r.portAt(en.box, en.side, en.pos)
 			}
 		}
-		return
+		return false
 	}
 	for i, m := range sorted {
 		m.c = pos[i]
 	}
+	return true
 }
 
 // placeTracks gives each segment, in order, the lowest position at least

@@ -1,0 +1,64 @@
+package route
+
+import (
+	"testing"
+
+	"github.com/grindlemire/diagram/internal/layout"
+	"github.com/grindlemire/diagram/internal/model"
+	"github.com/grindlemire/diagram/themes"
+)
+
+// twoEdges lays out A, a wall, and C in a row with the edges A→C and
+// A→Wall, and sketches them.
+func twoEdges(t *testing.T) *router {
+	t.Helper()
+	d := model.New("test")
+	c := &model.Element{Kind: model.KindCanvas, Parent: d.Root, Diagram: d}
+	d.Root.Children = append(d.Root.Children, c)
+	var ns []*model.Element
+	for i, label := range []string{"A", "Wall", "C"} {
+		n := &model.Element{Kind: model.KindNode, Label: label, X: float64(200 * i),
+			Width: model.Some(100.0), Height: model.Some(40.0), Parent: c, Diagram: d}
+		c.Children = append(c.Children, n)
+		ns = append(ns, n)
+	}
+	for i, to := range []*model.Element{ns[2], ns[1]} {
+		d.Edges = append(d.Edges, &model.Edge{From: ns[0], To: to, Src: model.Src{File: "x.go", Line: i + 1}})
+	}
+	res, err := layout.Layout(d, themes.Light)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return Start(res).r
+}
+
+// segsOf counts edge i's recorded segments.
+func (r *router) segsOf(i int) int {
+	n := 0
+	for _, s := range r.segs {
+		if s.edge == i {
+			n++
+		}
+	}
+	return n
+}
+
+// When choosing sides again finds no route, the edge keeps its earlier
+// route, and the other edges must still see it.
+func TestReselectFailureKeepsTheRoute(t *testing.T) {
+	r := twoEdges(t)
+	j := r.jobs[0]
+	want := r.segsOf(j.i)
+	if want == 0 || j.err != nil {
+		t.Fatalf("A→C has no sketch to start from (err %v)", j.err)
+	}
+	// A waypoint inside the wall leaves no route to find.
+	j.e.E.Via = []model.Point{{X: 250, Y: 20}}
+	r.reselect(j)
+	if j.err != nil {
+		t.Fatalf("reselect kept the error: %v", j.err)
+	}
+	if got := r.segsOf(j.i); got != want {
+		t.Errorf("A→C has %d recorded segments after a failed reselect, want %d", got, want)
+	}
+}

@@ -35,10 +35,12 @@ func (r *router) reselect(j *job) {
 	src, dst := j.src, j.dst
 	r.firstPass(j)
 	if j.err != nil {
-		// Keep the earlier choice; its route was found before.
+		// Keep the earlier choice and its route, which was found before
+		// and which the edges after this one must still avoid.
 		j.err, j.src, j.dst = nil, src, dst
 		r.load[r.boxIdx[j.e.From]][j.src.side]++
 		r.load[r.boxIdx[j.e.To]][j.dst.side]++
+		r.addPath(j.i, j.sketch)
 	}
 }
 

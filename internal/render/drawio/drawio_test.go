@@ -100,6 +100,9 @@ func shapesDiagram() *model.Diagram {
 		StrokeWidth: model.Some(2.0), Dash: model.DashDashed, Radius: model.Some(4.0), Bold: model.Some(false),
 	}))
 	node(g, "Dotted", cell(2, 3), styled(model.Style{Dash: model.DashDotted, Fill: themes.RGBA(37, 99, 235, 64)}))
+	node(g, "Diamond", cell(3, 0), shape(model.ShapeDiamond))
+	node(g, "Hexagon", cell(3, 1), shape(model.ShapeHexagon))
+	node(g, "Parallelogram", cell(3, 2), shape(model.ShapeParallelogram))
 
 	ic := add(d.Root, model.KindColumn, "Icons", headerTop, icon(monoIcon))
 	node(ic, "Icon top", icon(monoIcon), desc("monochrome"))

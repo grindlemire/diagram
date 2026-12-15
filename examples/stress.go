@@ -320,6 +320,6 @@ func drawioParity() *diagram.Diagram {
 	d.Connect(a, db, diagram.Label("label pill"))
 	d.Connect(db, doc, diagram.Label("another"))
 	d.Connect(doc, p, diagram.Dashed)
-	d.Connect(p, ic, diagram.Head(diagram.Diamond), diagram.Tail(diagram.Dot))
+	d.Connect(p, ic, diagram.Head(diagram.DiamondHead), diagram.Tail(diagram.Dot))
 	return d
 }

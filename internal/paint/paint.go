@@ -285,6 +285,14 @@ func shape(b *layout.Box) []scene.Item {
 		fold.LineTo(x+w-f, y+f)
 		fold.LineTo(x+w, y+f)
 		return []scene.Item{&scene.Shape{Path: path, Paint: p}, &scene.Shape{Path: fold, Paint: strokeOnly(p)}}
+	case model.ShapeDiamond:
+		return []scene.Item{&scene.Shape{Path: polygon(x+w/2, y, x+w, y+h/2, x+w/2, y+h, x, y+h/2), Paint: p}}
+	case model.ShapeHexagon:
+		d := layout.Slant(r)
+		return []scene.Item{&scene.Shape{Path: polygon(x+d, y, x+w-d, y, x+w, y+h/2, x+w-d, y+h, x+d, y+h, x, y+h/2), Paint: p}}
+	case model.ShapeParallelogram:
+		d := layout.Slant(r)
+		return []scene.Item{&scene.Shape{Path: polygon(x+d, y, x+w, y, x+w-d, y+h, x, y+h), Paint: p}}
 	case model.ShapePerson:
 		cx := x + w/2
 		hr := w * 0.24
@@ -318,6 +326,17 @@ func halfEllipse(p *scene.Path, cx, cy, rx, ry float64, down bool) {
 	}
 	p.CubicTo(cx+rx, cy+ry*kappa, cx+rx*kappa, cy+ry, cx, cy+ry)
 	p.CubicTo(cx-rx*kappa, cy+ry, cx-rx, cy+ry*kappa, cx-rx, cy)
+}
+
+// polygon returns the closed path through the points x0, y0, x1, y1, ….
+func polygon(xy ...float64) scene.Path {
+	var p scene.Path
+	p.MoveTo(xy[0], xy[1])
+	for i := 2; i+1 < len(xy); i += 2 {
+		p.LineTo(xy[i], xy[i+1])
+	}
+	p.Close()
+	return p
 }
 
 // halfEllipseV appends the right (right=true, top to bottom) or left

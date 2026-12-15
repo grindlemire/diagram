@@ -354,6 +354,19 @@ func (pw *pageWriter) shapeStyle(st *style, b *layout.Box) {
 		st.add("darkOpacity", "0")
 	case model.ShapePerson:
 		st.add("shape", "actor")
+	case model.ShapeDiamond:
+		st.add("rhombus", "")
+		st.add("perimeter", "rhombusPerimeter")
+	case model.ShapeHexagon:
+		st.add("shape", "hexagon")
+		st.add("perimeter", "hexagonPerimeter2")
+		st.add("fixedSize", "1")
+		st.add("size", num.Fmt(layout.Slant(r)))
+	case model.ShapeParallelogram:
+		st.add("shape", "parallelogram")
+		st.add("perimeter", "parallelogramPerimeter")
+		st.add("fixedSize", "1")
+		st.add("size", num.Fmt(layout.Slant(r)))
 	}
 }
 

@@ -113,6 +113,15 @@ func (l *layouter) corner(b *Box, right bool) model.Point {
 			x0 += b.Cap * k
 		}
 		y += r.H / 2 * k
+	case e.Shape == model.ShapeDiamond:
+		// The middle of the upper edge on that side.
+		x0, x1 = r.X+r.W/4, r.Right()-r.W/4
+		y += r.H / 4
+	case e.Shape == model.ShapeHexagon:
+		d := Slant(r)
+		x0, x1 = x0+d, x1-d
+	case e.Shape == model.ShapeParallelogram:
+		x0 += Slant(r)
 	case e.Shape == model.ShapeNote:
 		if right {
 			f := math.Min(12, math.Min(r.W, r.H)/3)

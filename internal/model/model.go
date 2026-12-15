@@ -48,6 +48,9 @@ const (
 	ShapePerson
 	ShapeNote
 	ShapeText // no border or fill
+	ShapeDiamond
+	ShapeHexagon
+	ShapeParallelogram
 
 	NumShapes // the number of shapes; not a shape
 )

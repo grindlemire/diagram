@@ -555,6 +555,10 @@ func straightSide(b *layout.Box, s model.Side) bool {
 		return horiz(s)
 	case model.ShapeDocument:
 		return s != model.SideBottom
+	case model.ShapeDiamond:
+		return false
+	case model.ShapeHexagon, model.ShapeParallelogram:
+		return horiz(s)
 	}
 	return !figure(b)
 }

@@ -1,0 +1,64 @@
+<mxfile host="diagram" pages="1">
+  <diagram id="page-1" name="Flowchart">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="414" pageHeight="509" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="order-placed" value="Order placed" style="rounded=1;arcSize=50;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="136.29" y="24" width="141.13" height="42.2" as="geometry"/>
+        </mxCell>
+        <mxCell id="read-cart" value="Read cart&lt;br&gt;&lt;span style=&quot;font-size:12px;font-weight:400;color:#64748b&quot;&gt;from session&lt;/span&gt;" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=14.95;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="139.29" y="108.5" width="135.13" height="59.8" as="geometry"/>
+        </mxCell>
+        <mxCell id="in-stock" value="In stock?" style="rhombus;perimeter=rhombusPerimeter;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=25.49;spacingBottom=25.49;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="138.65" y="210.6" width="136.42" height="69.17" as="geometry"/>
+        </mxCell>
+        <mxCell id="in-stock#badge-1" value="beta" style="rounded=1;arcSize=50;fillColor=#4f46e5;strokeColor=#ffffff;strokeWidth=2;connectable=0;html=1;whiteSpace=nowrap;spacing=0;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=11;fontColor=#ffffff;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="in-stock">
+          <mxGeometry x="74.89" y="9.14" width="35.57" height="16.3" as="geometry"/>
+        </mxCell>
+        <mxCell id="row-4/charge-card" value="Charge card" style="shape=hexagon;perimeter=hexagonPerimeter2;fixedSize=1;size=10.55;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="24" y="339.7" width="136.64" height="42.2" as="geometry"/>
+        </mxCell>
+        <mxCell id="row-4/charge-card#status" value="" style="ellipse;fillColor=#16a34a;strokeColor=#ffffff;strokeWidth=2;connectable=0;" vertex="1" parent="row-4/charge-card">
+          <mxGeometry x="6.05" y="-4.5" width="9" height="9" as="geometry"/>
+        </mxCell>
+        <mxCell id="row-4/backorder" value="Backorder" style="rhombus;perimeter=rhombusPerimeter;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=29.62;spacingBottom=29.62;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="248.66" y="322.07" width="141.05" height="77.44" as="geometry"/>
+        </mxCell>
+        <mxCell id="send-receipt" value="Send receipt" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=10.55;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="137.39" y="441.82" width="138.93" height="42.2" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:order-placed-&gt;read-cart" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=1.5;flowAnimation=1;endArrow=block;endFill=1;endSize=8;startArrow=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="order-placed" target="read-cart">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:read-cart-&gt;in-stock" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=1.5;endArrow=block;endFill=1;endSize=8;startArrow=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="read-cart" target="in-stock">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:in-stock-&gt;row-4/charge-card" value="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=1.5;flowAnimation=1;endArrow=block;endFill=1;endSize=8;startArrow=none;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5384;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=11;fontColor=#64748b;fontStyle=0;labelBackgroundColor=#ffffff;labelPadding=4;" edge="1" parent="1" source="in-stock" target="row-4/charge-card">
+          <mxGeometry x="0.3" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="97.57" y="245.19"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge:in-stock-&gt;row-4/backorder" value="no" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=1.5;dashed=1;dashPattern=5 3;endArrow=block;endFill=1;endSize=8;startArrow=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=11;fontColor=#64748b;fontStyle=0;labelBackgroundColor=#ffffff;labelPadding=4;" edge="1" parent="1" source="in-stock" target="row-4/backorder">
+          <mxGeometry x="0.36" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="319.19" y="245.19"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge:row-4/charge-card-&gt;send-receipt" value="paid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=1.5;endArrow=block;endFill=1;endSize=8;startArrow=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.038;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=11;fontColor=#ffffff;fontStyle=0;labelBackgroundColor=#111827;labelPadding=4;" edge="1" parent="1" source="row-4/charge-card" target="send-receipt">
+          <mxGeometry x="-0.38" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="92.32" y="462.92"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge:row-4/backorder-&gt;row-4/charge-card" value="restocked" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=1.5;endArrow=block;endFill=1;endSize=8;startArrow=none;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=11;fontColor=#64748b;fontStyle=0;labelBackgroundColor=#ffffff;labelPadding=4;" edge="1" parent="1" source="row-4/backorder" target="row-4/charge-card">
+          <mxGeometry x="0" relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -101,6 +101,19 @@ func (r *router) sideSpan(b *layout.Box, s model.Side) (lo, hi float64) {
 			}
 		case model.ShapeText:
 			m = 2
+		case model.ShapeDiamond:
+			// Near the vertex, where the outline is furthest out.
+			m = (z - a) * 0.35
+		case model.ShapeHexagon:
+			if horiz(s) {
+				m = math.Max(m, layout.Slant(b.Shape)+2)
+			} else {
+				m = (z - a) * 0.3
+			}
+		case model.ShapeParallelogram:
+			if horiz(s) {
+				m = math.Max(m, layout.Slant(b.Shape)+2)
+			}
 		case model.ShapePerson:
 			switch s {
 			case model.SideTop:
@@ -238,6 +251,35 @@ func (rt *router) portAt(b *layout.Box, s model.Side, pos float64) model.Point {
 			} else {
 				p.X -= d
 			}
+		}
+	case model.ShapeDiamond:
+		a, h := r.W/2, r.H/2
+		switch s {
+		case model.SideTop:
+			p.Y += h * math.Abs(pos-c.X) / a
+		case model.SideBottom:
+			p.Y -= h * math.Abs(pos-c.X) / a
+		case model.SideLeft:
+			p.X += a * math.Abs(pos-c.Y) / h
+		default:
+			p.X -= a * math.Abs(pos-c.Y) / h
+		}
+	case model.ShapeHexagon:
+		d := layout.Slant(r) * math.Abs(pos-c.Y) / (r.H / 2)
+		switch s {
+		case model.SideLeft:
+			p.X += d
+		case model.SideRight:
+			p.X -= d
+		}
+	case model.ShapeParallelogram:
+		d := layout.Slant(r)
+		u := (pos - r.Y) / r.H // 0 at the top, 1 at the bottom
+		switch s {
+		case model.SideLeft:
+			p.X += d * (1 - u)
+		case model.SideRight:
+			p.X -= d * u
 		}
 	case model.ShapePerson:
 		if s == model.SideTop {

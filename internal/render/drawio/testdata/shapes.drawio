@@ -1,50 +1,59 @@
 <mxfile host="diagram" pages="1">
   <diagram id="page-1" name="Shapes">
-    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1010" pageHeight="624" background="#ffffff" math="0" shadow="0">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1039" pageHeight="624" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
         <mxCell id="shapes" value="Shapes&lt;br&gt;&lt;span style=&quot;font-size:12px;font-weight:400;color:#64748b&quot;&gt;every outline&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#f8fafc;strokeColor=#cbd5e1;strokeWidth=1;container=1;collapsible=0;recursiveResize=0;html=1;whiteSpace=wrap;spacing=0;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=13;fontColor=#0f172a;fontStyle=1;verticalAlign=top;spacingTop=20;align=left;spacingLeft=20;" vertex="1" parent="1">
-          <mxGeometry x="24" y="24" width="737.97" height="576" as="geometry"/>
+          <mxGeometry x="24" y="24" width="767.39" height="576" as="geometry"/>
         </mxCell>
         <mxCell id="shapes/box" value="Box&lt;br&gt;&lt;span style=&quot;font-size:12px;font-weight:400;color:#64748b&quot;&gt;rounded rectangle&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="shapes">
-          <mxGeometry x="20" y="106.49" width="136.35" height="59.8" as="geometry"/>
+          <mxGeometry x="20" y="84.9" width="136.35" height="59.8" as="geometry"/>
         </mxCell>
         <mxCell id="shapes/rect" value="Rect" style="rounded=0;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="shapes">
-          <mxGeometry x="231.94" y="115.29" width="96" height="42.2" as="geometry"/>
+          <mxGeometry x="231.94" y="93.7" width="96" height="42.2" as="geometry"/>
         </mxCell>
         <mxCell id="shapes/pill" value="Pill" style="rounded=1;arcSize=50;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="shapes">
-          <mxGeometry x="403.52" y="115.29" width="117.1" height="42.2" as="geometry"/>
+          <mxGeometry x="418.23" y="93.7" width="117.1" height="42.2" as="geometry"/>
         </mxCell>
         <mxCell id="shapes/circle" value="Circle" style="ellipse;perimeter=ellipsePerimeter;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=24.71;spacingBottom=24.71;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="shapes">
-          <mxGeometry x="605.49" y="102.59" width="67.61" height="67.61" as="geometry"/>
+          <mxGeometry x="634.91" y="80.99" width="67.61" height="67.61" as="geometry"/>
         </mxCell>
         <mxCell id="shapes/cylinder" value="Cylinder&lt;br&gt;&lt;span style=&quot;font-size:12px;font-weight:400;color:#64748b&quot;&gt;primary&lt;/span&gt;" style="shape=cylinder3;size=7.68;backgroundOutline=1;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=27.36;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="shapes">
-          <mxGeometry x="40.17" y="274.38" width="96" height="75.16" as="geometry"/>
+          <mxGeometry x="40.17" y="209.58" width="96" height="75.16" as="geometry"/>
         </mxCell>
         <mxCell id="shapes/queue" value="Queue" style="shape=cylinder3;direction=south;anchorPointDirection=0;size=8.44;backgroundOutline=1;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=24.88;" vertex="1" parent="shapes">
-          <mxGeometry x="223.5" y="290.86" width="112.88" height="42.2" as="geometry"/>
+          <mxGeometry x="223.5" y="226.06" width="112.88" height="42.2" as="geometry"/>
         </mxCell>
         <mxCell id="shapes/document" value="Document" style="shape=document;size=0.12;backgroundOutline=1;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=18;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="shapes">
-          <mxGeometry x="411.2" y="287.86" width="101.75" height="48.2" as="geometry"/>
+          <mxGeometry x="425.91" y="223.06" width="101.75" height="48.2" as="geometry"/>
         </mxCell>
         <mxCell id="shapes/a-note-that-wraps-over-several-lines" value="A note that wraps&lt;br&gt;over several lines" style="shape=note;size=12;backgroundOutline=1;darkOpacity=0;fillColor=#f1f5f9;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="shapes">
-          <mxGeometry x="560.62" y="281.76" width="157.35" height="60.4" as="geometry"/>
+          <mxGeometry x="590.04" y="216.96" width="157.35" height="60.4" as="geometry"/>
         </mxCell>
         <mxCell id="shapes/person" value="Person" style="shape=actor;fillColor=#f1f5f9;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=nowrap;verticalLabelPosition=bottom;verticalAlign=top;spacingTop=8;" vertex="1" parent="shapes">
-          <mxGeometry x="70.17" y="453.71" width="36" height="44" as="geometry"/>
+          <mxGeometry x="70.17" y="345.71" width="36" height="44" as="geometry"/>
         </mxCell>
         <mxCell id="shapes/plain-text-quotes" value="Plain &amp;lt;text&amp;gt; &amp;amp; &amp;quot;quotes&amp;quot;" style="text;fillColor=none;strokeColor=none;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=2;spacingBottom=2;align=center;spacingLeft=0;spacingRight=0;" vertex="1" parent="shapes">
-          <mxGeometry x="196.35" y="477.71" width="167.17" height="22.2" as="geometry"/>
+          <mxGeometry x="196.35" y="369.71" width="167.17" height="22.2" as="geometry"/>
         </mxCell>
         <mxCell id="shapes/styled" value="Styled" style="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#fef3c7;strokeColor=#dc2626;strokeWidth=2;dashed=1;dashPattern=5 3;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#dc2626;fontStyle=0;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="shapes">
-          <mxGeometry x="414.07" y="467.71" width="96" height="42.2" as="geometry"/>
+          <mxGeometry x="428.78" y="359.71" width="96" height="42.2" as="geometry"/>
         </mxCell>
         <mxCell id="shapes/dotted" value="Dotted" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#2563eb;fillOpacity=25;strokeColor=#cbd5e1;strokeWidth=1;dashed=1;dashPattern=1 1.5;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="shapes">
-          <mxGeometry x="591.3" y="467.71" width="96" height="42.2" as="geometry"/>
+          <mxGeometry x="620.72" y="359.71" width="96" height="42.2" as="geometry"/>
+        </mxCell>
+        <mxCell id="shapes/diamond" value="Diamond" style="rhombus;perimeter=rhombusPerimeter;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=25.21;spacingBottom=25.21;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="shapes">
+          <mxGeometry x="20.09" y="476.89" width="136.18" height="68.62" as="geometry"/>
+        </mxCell>
+        <mxCell id="shapes/hexagon" value="Hexagon" style="shape=hexagon;perimeter=hexagonPerimeter2;fixedSize=1;size=10.55;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="shapes">
+          <mxGeometry x="223.1" y="490.1" width="113.67" height="42.2" as="geometry"/>
+        </mxCell>
+        <mxCell id="shapes/parallelogram" value="Parallelogram" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=10.55;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;html=1;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=14;fontColor=#0f172a;fontStyle=1;spacing=0;whiteSpace=wrap;verticalAlign=middle;spacingTop=12;spacingBottom=12;align=center;spacingLeft=8;spacingRight=8;" vertex="1" parent="shapes">
+          <mxGeometry x="403.52" y="490.1" width="146.52" height="42.2" as="geometry"/>
         </mxCell>
         <mxCell id="icons" value="Icons" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#f8fafc;strokeColor=#cbd5e1;strokeWidth=1;container=1;collapsible=0;recursiveResize=0;html=1;whiteSpace=wrap;spacing=0;fontFamily=Inter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DInter%3A400%2C600;fontSize=13;fontColor=#0f172a;fontStyle=1;verticalAlign=top;spacingTop=21.55;align=center;spacingLeft=28;spacingRight=0;" vertex="1" parent="1">
-          <mxGeometry x="801.97" y="24" width="183.56" height="576" as="geometry"/>
+          <mxGeometry x="831.39" y="24" width="183.56" height="576" as="geometry"/>
         </mxCell>
         <mxCell id="icons#icon" value="" style="shape=image;imageAspect=0;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0ZjQ2ZTUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHJ4PSIyIi8+PHBhdGggZD0iTTMgOWgxOCIvPjxwYXRoIGQ9Ik05IDIxVjkiLz48L3N2Zz4=;connectable=0;" vertex="1" parent="icons">
           <mxGeometry x="60.69" y="20" width="20" height="20" as="geometry"/>

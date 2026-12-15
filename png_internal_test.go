@@ -57,7 +57,7 @@ var pngCases = append(cases[:len(cases):len(cases)], struct {
 	d.Connect(ns[2], ns[3], Dashed, Label("dashed"))
 	d.Connect(ns[3], ns[4], Dotted)
 	d.Connect(ns[5], ns[6], ArrowBoth, Stroke(Red), StrokeWidth(2))
-	d.Connect(ns[7], ns[8], Head(Diamond), Tail(Dot))
+	d.Connect(ns[7], ns[8], Head(DiamondHead), Tail(Dot))
 	d.Connect(ns[8], ns[9], Head(Open), NoArrow)
 	d.Connect(a, b, Label("HTTPS"))
 	d.Connect(b, c, Dashed, Stroke(Blue))

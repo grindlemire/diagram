@@ -47,7 +47,7 @@ var cases = []struct {
 	{"shapes", func() *Diagram {
 		d := New("Shapes", Vertical)
 		g := d.Grid("Every shape", 5, Uniform)
-		for i, s := range []Shape{Box, Rect, Pill, Circle, Cylinder, Queue, Document, Person, Note, Text} {
+		for i, s := range []Shape{Box, Rect, Pill, Circle, Cylinder, Queue, Document, Person, Note, Text, Diamond, Hexagon, Parallelogram} {
 			g.Node(fmt.Sprintf("Shape %d", i+1), i/5, i%5, s)
 		}
 		r := d.Row("Icons")
@@ -55,6 +55,23 @@ var cases = []struct {
 		r.Node("Icon left", Icon(generic.Database), IconLeft, Desc("with a description"))
 		r.Node("Icon only", Icon(brands.Kubernetes), IconOnly, IconSize(40))
 		r.Node("Styled", Fill(Hex("#fef3c7")), Stroke(Orange), Dashed, Radius(16))
+		return d
+	}},
+	{"flowchart", func() *Diagram {
+		d := New("Flowchart", Vertical)
+		start := d.Node("Order placed", Pill)
+		cart := d.Node("Read cart", Parallelogram, Desc("from session"))
+		stock := d.Node("In stock?", Diamond, Badge("beta"))
+		row := d.Row("")
+		pay := row.Node("Charge card", Hexagon, Status(Green))
+		back := row.Node("Backorder", Diamond)
+		receipt := d.Node("Send receipt", Parallelogram)
+		d.Connect(start, cart, Animated)
+		d.Connect(cart, stock)
+		d.Connect(stock, pay, Label("yes"), Animated)
+		d.Connect(stock, back, Label("no"), Dashed, Radius(0))
+		d.Connect(pay, receipt, Label("paid"), Fill(Hex("#111827")))
+		d.Connect(back, pay, Label("restocked"), Radius(12))
 		return d
 	}},
 	{"nesting", func() *Diagram {
@@ -72,7 +89,7 @@ var cases = []struct {
 		canvas.Node("Tape", 140, 90, Document)
 		d.Connect(lb, svc)
 		d.Connect(svc, mf, ArrowBoth, Label("batch"))
-		d.Connect(lb, empty, Head(Diamond))
+		d.Connect(lb, empty, Head(DiamondHead))
 		return d
 	}},
 	{"auto-theme", func() *Diagram {

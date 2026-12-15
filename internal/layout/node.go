@@ -165,6 +165,11 @@ func (l *layouter) measureNode(b *Box) {
 		h += m.wave
 	case model.ShapeNote:
 		w += 6
+	case model.ShapeHexagon, model.ShapeParallelogram:
+		// Room for the slanted ends, Slant deep, beside the content.
+		w = m.contentW + 2*px + h/2
+	case model.ShapeDiamond:
+		w, h = diamondSize(m.contentW+px, m.contentH+py)
 	}
 	if e.Width.Set {
 		w, h = e.Width.V, e.Height.V
@@ -173,6 +178,24 @@ func (l *layouter) measureNode(b *Box) {
 	b.slotW, b.slotH = w, h
 	b.extent()
 }
+
+// diamondSize returns the smallest diamond holding a w×h content box that
+// is not flatter than diamondMinAspect: a diamond with half-diagonals a
+// and b holds a centred w×h box when w/2a + h/2b ≤ 1, which the
+// proportional 2w×2h meets with the least area. A short label still gets
+// a diamond at least as wide as it is tall.
+func diamondSize(w, h float64) (float64, float64) {
+	H := math.Max(2*h, diamondMinAspect*2*w)
+	W := math.Max(w/(1-h/H), H)
+	return W, H
+}
+
+// diamondMinAspect is the flattest a diamond gets, as height over width.
+const diamondMinAspect = 0.45
+
+// Slant is how far the pointed ends of a Hexagon, and the leaning sides of
+// a Parallelogram, reach in from the shape's bounding box r.
+func Slant(r Rect) float64 { return math.Min(r.H, r.W) / 4 }
 
 // layoutNode positions a node's icon and text inside its body r, which
 // lies within its extent b.Rect.

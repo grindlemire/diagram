@@ -267,8 +267,12 @@ const (
 	Queue    Shape = Shape(model.ShapeQueue)    // horizontal cylinder
 	Document Shape = Shape(model.ShapeDocument)
 	Person   Shape = Shape(model.ShapePerson)
-	Note     Shape = Shape(model.ShapeNote) // folded corner, for annotations
-	Text     Shape = Shape(model.ShapeText) // no border or fill
+	Note     Shape = Shape(model.ShapeNote)    // folded corner, for annotations
+	Text     Shape = Shape(model.ShapeText)    // no border or fill
+	Diamond  Shape = Shape(model.ShapeDiamond) // for decisions
+	Hexagon  Shape = Shape(model.ShapeHexagon) // pointed left and right ends
+	// Parallelogram leans right, for input and output in flowcharts.
+	Parallelogram Shape = Shape(model.ShapeParallelogram)
 )
 
 func (s Shape) applyNode(e *model.Element, c *ctx) {
@@ -565,11 +569,11 @@ var CrossGroups EdgeOption = edgeOpt(func(e *model.Edge, _ *ctx) { e.CrossGroups
 type ArrowKind uint8
 
 const (
-	Triangle ArrowKind = ArrowKind(model.ArrowTriangle)
-	Open     ArrowKind = ArrowKind(model.ArrowOpen)
-	Diamond  ArrowKind = ArrowKind(model.ArrowDiamond)
-	Dot      ArrowKind = ArrowKind(model.ArrowDot)
-	None     ArrowKind = ArrowKind(model.ArrowNone)
+	Triangle    ArrowKind = ArrowKind(model.ArrowTriangle)
+	Open        ArrowKind = ArrowKind(model.ArrowOpen)
+	DiamondHead ArrowKind = ArrowKind(model.ArrowDiamond)
+	Dot         ArrowKind = ArrowKind(model.ArrowDot)
+	None        ArrowKind = ArrowKind(model.ArrowNone)
 )
 
 var (

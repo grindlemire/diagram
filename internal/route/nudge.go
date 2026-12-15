@@ -19,10 +19,32 @@ import (
 // evenly around where they were, as far apart as the free space beside
 // them allows. Segments attached to ports, and the segments of straight
 // edges and self-loops, stay put; the others move around them.
+//
+// Nudging moves points in place, so it records the moved routes' segments
+// again afterwards for the passes that route against them.
 func (r *router) nudge() {
 	r.indexJobs()
 	for _, vertical := range []bool{true, false} {
 		r.nudgeAxis(vertical)
+	}
+	r.resyncSegs()
+}
+
+// resyncSegs records again, from where each route now runs, the segments
+// of every edge that has any recorded, keeping the edges' order.
+func (r *router) resyncSegs() {
+	var order []int
+	seen := make([]bool, len(r.jobs))
+	for _, s := range r.segs {
+		if !seen[s.edge] {
+			seen[s.edge] = true
+			order = append(order, s.edge)
+		}
+	}
+	r.segs = nil
+	r.segsChanged()
+	for _, i := range order {
+		r.addPath(i, r.jobs[i].e.Points)
 	}
 }
 

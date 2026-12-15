@@ -1,6 +1,7 @@
 package route
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/grindlemire/diagram/internal/layout"
@@ -108,5 +109,80 @@ func TestCrossingCountsAgree(t *testing.T) {
 	}
 	if got, want := r.score(), float64(crossCost); got != want {
 		t.Errorf("score = %v, want %v", got, want)
+	}
+}
+
+// After nudging moves routes, the recorded segments must be where the
+// routes now run, since uncross reroutes against them.
+func TestNudgeLeavesSegmentsCurrent(t *testing.T) {
+	d := model.New("test")
+	c := &model.Element{Kind: model.KindCanvas, Parent: d.Root, Diagram: d}
+	d.Root.Children = append(d.Root.Children, c)
+	n := func(label string, x, y float64) *model.Element {
+		e := &model.Element{Kind: model.KindNode, Label: label, X: x, Y: y,
+			Width: model.Some(100.0), Height: model.Some(40.0), Parent: c, Diagram: d}
+		c.Children = append(c.Children, e)
+		return e
+	}
+	top := []*model.Element{n("A", 0, 0), n("B", 200, 0), n("C", 400, 0)}
+	bot := []*model.Element{n("X", 0, 300), n("Y", 200, 300), n("Z", 400, 300)}
+	line := 0
+	for _, f := range top {
+		for _, to := range bot {
+			if f.X == to.X {
+				continue
+			}
+			line++
+			d.Edges = append(d.Edges, &model.Edge{From: f, To: to, Exit: model.SideBottom, Enter: model.SideTop,
+				Src: model.Src{File: "x.go", Line: line}})
+		}
+	}
+	res, err := layout.Layout(d, themes.Light)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := Start(res).r
+	for _, j := range r.jobs {
+		if j.kind == kindRouted && j.err == nil && j.src != nil && r.conflicted(j) {
+			r.reselect(j)
+		}
+	}
+	r.spread()
+	if err := r.final(); err != nil {
+		t.Fatal(err)
+	}
+	r.simplifyRoutes()
+	r.dejog()
+	before := map[*job][]model.Point{}
+	for _, j := range r.jobs {
+		before[j] = slices.Clone(j.e.Points)
+	}
+	r.nudge()
+	moved := false
+	for _, j := range r.jobs {
+		moved = moved || !slices.Equal(before[j], j.e.Points)
+	}
+	if !moved {
+		t.Fatal("nudge moved nothing, so this diagram doesn't test anything")
+	}
+	want := map[seg]int{}
+	for _, j := range r.jobs {
+		pts := j.e.Points
+		for k := 0; k+1 < len(pts); k++ {
+			s := seg{pts[k], pts[k+1], j.i}
+			if s.a.X > s.b.X || s.a.Y > s.b.Y {
+				s.a, s.b = s.b, s.a
+			}
+			want[s]++
+		}
+	}
+	stale := 0
+	for _, s := range r.segs {
+		if want[s] == 0 {
+			stale++
+		}
+	}
+	if stale > 0 {
+		t.Errorf("%d of %d recorded segments aren't where their routes run", stale, len(r.segs))
 	}
 }

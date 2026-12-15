@@ -67,6 +67,11 @@ func addNode(parent *model.Element, label string, src model.Src, place placement
 			o.applyNode(e, c)
 		}
 	}
+	// Options can come in any order, so those that depend on others are
+	// checked once all have been applied.
+	if e.Width.Set && e.Figure() {
+		c.errorf("Size doesn't apply to a Person or an icon-only node, which are sized by their figure; use IconSize to scale an icon")
+	}
 	attach(parent, e, c)
 	return &Node{e}
 }

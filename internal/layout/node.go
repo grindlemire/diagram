@@ -87,7 +87,7 @@ func (l *layouter) measureNode(b *Box) {
 	fs := e.Style.FontSize.Or(t.FontSize)
 	m.iconW, m.iconH = l.iconSize(e, t.IconSize)
 
-	free := e.Shape == model.ShapePerson || e.IconPlace == model.IconOnly && e.Icon != nil
+	free := e.Figure()
 	maxText := e.MaxWidth.Or(t.NodeMaxWidth - 2*t.NodePaddingX)
 	if e.IconPlace == model.IconLeft && e.Icon != nil {
 		maxText -= m.iconW + t.IconGap

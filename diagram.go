@@ -247,6 +247,9 @@ func (d *Diagram) Legend(title string, opts ...GroupOption) *Column {
 // (such as overlapping Canvas children), joined with errors.Join, or nil.
 // Rendering also routes edges, which can find further problems.
 func (d *Diagram) Validate() error {
+	if d == nil {
+		return errors.New("diagram: nil diagram")
+	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	_, lerr := layout.Layout(d.m, d.m.Theme)

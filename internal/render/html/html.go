@@ -44,6 +44,9 @@ var (
 type Options struct {
 	Title     string
 	EmbedFont bool
+	// Transparent leaves the page's background to whatever shows through
+	// it, such as the page around an iframe.
+	Transparent bool
 }
 
 // uiText and uiBold are the strings the page's own controls and tooltips
@@ -135,6 +138,9 @@ func Render(w io.Writer, sc *scene.Scene, opt Options) error {
 	writeVars(bw, light, dark, ":root", ":root[data-theme=dark]", ":root:not([data-theme=light])")
 	bw.WriteString(compact(viewCSS, "/*"))
 	bw.WriteString(compact(pageCSS, "/*"))
+	if opt.Transparent {
+		bw.WriteString("html,body{background:transparent}\n")
+	}
 	bw.WriteString("</style>\n</head>\n<body>\n")
 	bw.WriteString("<main id=\"dg-stage\">\n")
 	bw.Write(body)

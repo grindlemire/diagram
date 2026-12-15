@@ -48,6 +48,8 @@ const (
 	ShapePerson
 	ShapeNote
 	ShapeText // no border or fill
+
+	NumShapes // the number of shapes; not a shape
 )
 
 // IconPlace is where a node's icon sits relative to its text.
@@ -57,6 +59,8 @@ const (
 	IconTop IconPlace = iota
 	IconLeft
 	IconOnly // icon without a box, label underneath
+
+	NumIconPlaces // the number of placements; not a placement
 )
 
 // Align is cross-axis alignment in a flow or grid container.
@@ -66,6 +70,8 @@ const (
 	AlignCenter Align = iota
 	AlignStart
 	AlignEnd
+
+	NumAligns // the number of alignments; not an alignment
 )
 
 // Justify is main-axis placement of a container's children when the
@@ -77,6 +83,8 @@ const (
 	JustifyCenter
 	JustifyEnd
 	JustifySpaceBetween
+
+	NumJustifies // the number of justifications; not a justification
 )
 
 // Side is a side of a box, used for edge ports.
@@ -101,6 +109,8 @@ const (
 	LabelMiddle LabelPos = iota
 	LabelStart
 	LabelEnd
+
+	NumLabelPos // the number of label positions; not a position
 )
 
 // Arrow is an arrowhead kind. ArrowUnset means "use the default".
@@ -113,6 +123,8 @@ const (
 	ArrowOpen
 	ArrowDiamond
 	ArrowDot
+
+	NumArrows // the number of arrow kinds; not a kind
 )
 
 // Dash is a line pattern. DashUnset means "use the default".
@@ -303,6 +315,13 @@ type Element struct {
 	// Generated marks an element layout made, such as a legend entry. It
 	// is not in its parent's Children and is made afresh by every layout.
 	Generated bool
+}
+
+// Figure reports whether a node is drawn as a free-standing figure (a
+// Person, or an icon alone) with its text below, rather than as a box
+// around its content.
+func (e *Element) Figure() bool {
+	return e.Shape == ShapePerson || e.IconPlace == IconOnly && e.Icon != nil
 }
 
 // Visible reports whether a container draws a box. Labelled containers

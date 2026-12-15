@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -80,8 +81,8 @@ func (f rasterOpt) applyPNG(c *renderConfig) { f(c) }
 // is 24.
 func Margin(px float64) RenderOption {
 	return anyOpt(func(c *renderConfig) {
-		if px < 0 {
-			c.errs = append(c.errs, fmt.Errorf("Margin(%v): want a non-negative number", px))
+		if math.IsNaN(px) || math.IsInf(px, 0) || px < 0 {
+			c.errs = append(c.errs, fmt.Errorf("Margin(%v): want a finite, non-negative number", px))
 			return
 		}
 		c.margin = px
@@ -91,15 +92,21 @@ func Margin(px float64) RenderOption {
 // WithTheme renders with a different theme than the diagram was built
 // with, so one diagram can be drawn in several themes.
 func WithTheme(t *themes.Theme) RenderOption {
-	return anyOpt(func(c *renderConfig) { c.theme = t })
+	return anyOpt(func(c *renderConfig) {
+		if t == nil {
+			c.errs = append(c.errs, errors.New("WithTheme(nil)"))
+			return
+		}
+		c.theme = t
+	})
 }
 
 // Scale sets the PNG's pixel density. The default is 2, which is sharp on
 // high-density screens.
 func Scale(s float64) PNGOption {
 	return pngOpt(func(c *renderConfig) {
-		if s <= 0 {
-			c.errs = append(c.errs, fmt.Errorf("Scale(%v): want a positive number", s))
+		if math.IsNaN(s) || math.IsInf(s, 0) || s <= 0 {
+			c.errs = append(c.errs, fmt.Errorf("Scale(%v): want a finite, positive number", s))
 			return
 		}
 		c.scale = s
@@ -107,7 +114,8 @@ func Scale(s float64) PNGOption {
 }
 
 // Transparent leaves the background unpainted in SVG and PNG output, and
-// leaves an HTML page's or embed's background to the page.
+// leaves an HTML page's or embed's background to whatever is behind it,
+// such as the page around an iframe or embed.
 var Transparent interface {
 	SVGOption
 	PNGOption
@@ -136,6 +144,9 @@ var FontByName interface {
 
 // lay validates the diagram, then lays it out and routes its edges.
 func (d *Diagram) lay(cfg renderConfig) (*layout.Result, error) {
+	if d == nil {
+		return nil, errors.New("diagram: nil diagram")
+	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	t := d.m.Theme
@@ -149,7 +160,9 @@ func (d *Diagram) lay(cfg renderConfig) (*layout.Result, error) {
 func (d *Diagram) RenderSVG(w io.Writer, opts ...SVGOption) error {
 	cfg := defaultConfig()
 	for _, o := range opts {
-		o.applySVG(&cfg)
+		if o != nil {
+			o.applySVG(&cfg)
+		}
 	}
 	res, err := d.lay(cfg)
 	if err != nil {
@@ -168,21 +181,25 @@ func (d *Diagram) RenderSVG(w io.Writer, opts ...SVGOption) error {
 func (d *Diagram) RenderHTML(w io.Writer, opts ...HTMLOption) error {
 	cfg := defaultConfig()
 	for _, o := range opts {
-		o.applyHTML(&cfg)
+		if o != nil {
+			o.applyHTML(&cfg)
+		}
 	}
 	res, err := d.lay(cfg)
 	if err != nil {
 		return err
 	}
 	sc := paint.Paint(res, paint.Options{Margin: cfg.margin, Transparent: true, Interactive: true})
-	return html.Render(w, sc, html.Options{Title: d.m.Title, EmbedFont: cfg.embedFont})
+	return html.Render(w, sc, html.Options{Title: d.m.Title, EmbedFont: cfg.embedFont, Transparent: cfg.transparent})
 }
 
 // RenderPNG writes the diagram as PNG.
 func (d *Diagram) RenderPNG(w io.Writer, opts ...PNGOption) error {
 	cfg := defaultConfig()
 	for _, o := range opts {
-		o.applyPNG(&cfg)
+		if o != nil {
+			o.applyPNG(&cfg)
+		}
 	}
 	res, err := d.lay(cfg)
 	if err != nil {
@@ -201,7 +218,9 @@ func (d *Diagram) RenderDrawio(w io.Writer, opts ...DrawioOption) error {
 func WriteDrawio(w io.Writer, ds []*Diagram, opts ...DrawioOption) error {
 	cfg := defaultConfig()
 	for _, o := range opts {
-		o.applyDrawio(&cfg)
+		if o != nil {
+			o.applyDrawio(&cfg)
+		}
 	}
 	if len(ds) == 0 {
 		return errors.New("diagram: WriteDrawio needs at least one diagram")

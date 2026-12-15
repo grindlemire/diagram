@@ -271,7 +271,13 @@ const (
 	Text     Shape = Shape(model.ShapeText) // no border or fill
 )
 
-func (s Shape) applyNode(e *model.Element, _ *ctx) { e.Shape = model.Shape(s) }
+func (s Shape) applyNode(e *model.Element, c *ctx) {
+	if model.Shape(s) >= model.NumShapes {
+		c.errorf("Shape(%d): not a shape", s)
+		return
+	}
+	e.Shape = model.Shape(s)
+}
 
 // IconPlacement is where a node's icon sits.
 type IconPlacement uint8
@@ -282,7 +288,13 @@ const (
 	IconOnly IconPlacement = IconPlacement(model.IconOnly) // no box; label under the icon
 )
 
-func (p IconPlacement) applyNode(e *model.Element, _ *ctx) { e.IconPlace = model.IconPlace(p) }
+func (p IconPlacement) applyNode(e *model.Element, c *ctx) {
+	if model.IconPlace(p) >= model.NumIconPlaces {
+		c.errorf("IconPlacement(%d): not a placement", p)
+		return
+	}
+	e.IconPlace = model.IconPlace(p)
+}
 
 // IconSize sets the icon's width in pixels; height follows its aspect ratio.
 func IconSize(px float64) NodeOption {
@@ -344,9 +356,14 @@ func Status(col Color) NodeOption {
 
 // ---- Group options ----
 
-// Gap sets the space between a container's children.
+// Gap sets the space between a container's children. It doesn't apply to
+// a Canvas.
 func Gap(px float64) GroupOption {
 	return groupOpt(func(e *model.Element, c *ctx) {
+		if e.Kind == model.KindCanvas {
+			c.errorf("Gap doesn't apply to a Canvas, whose children sit where they are put")
+			return
+		}
 		if c.checkLen("Gap", px) {
 			e.Gap = model.Some(px)
 		}
@@ -372,7 +389,16 @@ const (
 	AlignEnd    Alignment = Alignment(model.AlignEnd)
 )
 
-func (a Alignment) applyGroup(e *model.Element, _ *ctx) { e.Align = model.Align(a) }
+func (a Alignment) applyGroup(e *model.Element, c *ctx) {
+	switch {
+	case model.Align(a) >= model.NumAligns:
+		c.errorf("Alignment(%d): not an alignment", a)
+	case e.Kind == model.KindCanvas:
+		c.errorf("alignment doesn't apply to a Canvas, whose children sit where they are put")
+	default:
+		e.Align = model.Align(a)
+	}
+}
 
 // Justify is where a Row's or Column's children sit along its main axis
 // when the container is larger than they need, for example a Column
@@ -389,6 +415,10 @@ const (
 )
 
 func (j Justify) applyGroup(e *model.Element, c *ctx) {
+	if model.Justify(j) >= model.NumJustifies {
+		c.errorf("Justify(%d): not a justification", j)
+		return
+	}
 	if e.Kind != model.KindRow && e.Kind != model.KindColumn {
 		c.errorf("Justify applies only to a Row or Column")
 		return
@@ -454,7 +484,13 @@ const (
 
 // LabelAt moves an edge's label towards one end.
 func LabelAt(p Position) EdgeOption {
-	return edgeOpt(func(e *model.Edge, _ *ctx) { e.LabelAt = model.LabelPos(p) })
+	return edgeOpt(func(e *model.Edge, c *ctx) {
+		if model.LabelPos(p) >= model.NumLabelPos {
+			c.errorf("LabelAt(%d): not a position", p)
+			return
+		}
+		e.LabelAt = model.LabelPos(p)
+	})
 }
 
 // Side is a side of a box.
@@ -544,12 +580,28 @@ var (
 	})
 )
 
+func (k ArrowKind) valid() bool {
+	return model.Arrow(k) > model.ArrowUnset && model.Arrow(k) < model.NumArrows
+}
+
 // Head sets the arrowhead at the target end.
 func Head(k ArrowKind) EdgeOption {
-	return edgeOpt(func(e *model.Edge, _ *ctx) { e.Head = model.Arrow(k) })
+	return edgeOpt(func(e *model.Edge, c *ctx) {
+		if !k.valid() {
+			c.errorf("Head(%d): not an arrowhead", k)
+			return
+		}
+		e.Head = model.Arrow(k)
+	})
 }
 
 // Tail sets the arrowhead at the source end.
 func Tail(k ArrowKind) EdgeOption {
-	return edgeOpt(func(e *model.Edge, _ *ctx) { e.Tail = model.Arrow(k) })
+	return edgeOpt(func(e *model.Edge, c *ctx) {
+		if !k.valid() {
+			c.errorf("Tail(%d): not an arrowhead", k)
+			return
+		}
+		e.Tail = model.Arrow(k)
+	})
 }

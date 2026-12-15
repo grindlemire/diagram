@@ -56,8 +56,10 @@ leave the label empty and it only arranges them. `Gap`, `Padding`, the
 the spacing.
 
 Nodes take a description (`Desc`), an icon (`Icon`) and a shape: `Box`,
-`Rect`, `Pill`, `Circle`, `Cylinder`, `Queue`, `Document`, `Person`, `Note`
-or `Text`. `Badge("beta")` and `Status(diagram.Green)` mark them.
+`Rect`, `Pill`, `Circle`, `Cylinder`, `Queue`, `Document`, `Person`, `Note`,
+`Text`, or for flowcharts `Diamond` (decisions), `Hexagon` and
+`Parallelogram` (input and output). `Badge("beta")` and
+`Status(diagram.Green)` mark them.
 
 ## Edges
 
@@ -72,7 +74,9 @@ d.Fan(lb, w1, w2, w3)    // lb → each worker
 
 Options include `Label`, `Dashed`, `Dotted`, arrowheads (`ArrowBoth`,
 `NoArrow`, `Head`, `Tail`), and `Exit`, `Enter` and `Via` to pin where an edge
-leaves, arrives and passes.
+leaves, arrives and passes. `Animated` moves an edge's dashes from source to
+target to show which way things flow. `Radius` sets how round an edge's bends
+are, with `Radius(0)` for sharp corners.
 
 Gaps grow to fit the edges that run through them. Pass
 `diagram.ExactSpacing` to `New` to keep your gaps exactly as written.
@@ -88,11 +92,13 @@ d.Legend("Legend") // lists the named styles the diagram uses
 ```
 
 `Fill`, `Stroke`, `TextColor`, `StrokeWidth`, `Radius`, `FontSize` and
-`Bold` work on nodes, groups and edges. Colours are theme tokens
+`Bold` work on nodes, groups and edges; on an edge, `Fill` colours its
+label. Colours are theme tokens
 (`diagram.Accent`, `diagram.Red`) or literals (`diagram.Hex("#ff6600")`).
 
 The `themes` package has `Light` (the default), `Dark`, `Blueprint` and
-`Auto(light, dark)`, which follows the viewer's dark-mode setting.
+`Auto(light, dark)`, which follows the viewer's dark-mode setting. To adjust
+one, start from a copy: `t := themes.Light.Clone()`.
 
 ## Icons
 

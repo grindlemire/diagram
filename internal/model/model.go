@@ -362,6 +362,8 @@ type Edge struct {
 	Src         Src
 	// Tooltip is extra text shown on hover, as for elements.
 	Tooltip string
+	// Animated moves the edge's dashes from its source to its target.
+	Animated bool
 
 	ID         string
 	ExplicitID string

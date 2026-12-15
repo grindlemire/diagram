@@ -83,6 +83,9 @@ type Paint struct {
 	Cap         LineCap
 	Join        LineJoin
 	Opacity     float64 // 0 means 1
+	// Flow moves the dashes along the path, from its start to its end,
+	// in formats that animate. It needs a Dash.
+	Flow bool
 }
 
 // Group gathers items under an ID and class, which become a <g> in SVG.

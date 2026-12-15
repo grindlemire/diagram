@@ -360,7 +360,7 @@ func (l *layouter) edge(e *model.Edge) *Edge {
 	out := &Edge{
 		E: e, From: l.res.ByEl[e.From], To: l.res.ByEl[e.To],
 		Color: s.Stroke, Width: s.StrokeWidth.V, Dash: s.Dash,
-		Head: e.Head, Tail: e.Tail, Rounded: !e.Straight,
+		Head: e.Head, Tail: e.Tail, Rounded: !e.Straight, Animated: e.Animated,
 		Radius: s.Radius.Or(t.EdgeCornerRad), LabelFill: s.Fill,
 	}
 	if out.LabelFill.IsZero() {

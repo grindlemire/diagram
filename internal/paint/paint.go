@@ -342,8 +342,13 @@ func edge(t *themes.Theme, e *layout.Edge) scene.Item {
 	if len(pts) < 2 {
 		return g
 	}
-	d, c := dash(e.Dash, e.Width)
-	line := scene.Paint{Stroke: e.Color, StrokeWidth: e.Width, Dash: d, Cap: c, Join: scene.JoinRound}
+	style := e.Dash
+	if e.Animated && (style == model.DashUnset || style == model.DashSolid) {
+		// Moving dashes show the flow; a still image shows them dashed.
+		style = model.DashDashed
+	}
+	d, c := dash(style, e.Width)
+	line := scene.Paint{Stroke: e.Color, StrokeWidth: e.Width, Dash: d, Cap: c, Join: scene.JoinRound, Flow: e.Animated}
 	if c == scene.CapButt {
 		line.Cap = scene.CapRound
 		if d != nil {

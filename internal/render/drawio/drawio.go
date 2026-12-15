@@ -544,6 +544,9 @@ func (pw *pageWriter) edge(e *layout.Edge) {
 	pw.colorKey(st, "strokeColor", "strokeOpacity", e.Color)
 	st.add("strokeWidth", num.Fmt(e.Width))
 	dash(st, e.Dash)
+	if e.Animated {
+		st.add("flowAnimation", "1")
+	}
 	size := t.ArrowSize * math.Max(1, e.Width/1.5)
 	arrow(st, "end", e.Head, size)
 	arrow(st, "start", e.Tail, size)

@@ -550,6 +550,13 @@ func Via(points ...Point) EdgeOption {
 // orthogonally.
 var Straight EdgeOption = edgeOpt(func(e *model.Edge, _ *ctx) { e.Straight = true })
 
+// Animated draws an edge with dashes that move from its source to its
+// target, to show which way something flows. SVG and HTML output animate
+// it, unless the viewer prefers reduced motion; draw.io uses its flow
+// animation; PNG output draws the dashes still. A solid edge becomes
+// dashed; Dotted edges keep their dots.
+var Animated EdgeOption = edgeOpt(func(e *model.Edge, _ *ctx) { e.Animated = true })
+
 // CrossGroups lets an edge pass through groups that hold neither of its
 // ends, instead of routing around them.
 var CrossGroups EdgeOption = edgeOpt(func(e *model.Edge, _ *ctx) { e.CrossGroups = true })

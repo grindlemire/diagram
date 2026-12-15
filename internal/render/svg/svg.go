@@ -51,7 +51,7 @@ const systemFonts = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto
 // Render writes sc as SVG.
 func Render(w io.Writer, sc *scene.Scene, opt Options) error {
 	r := &renderer{sc: sc, t: sc.Theme, auto: sc.Theme.Dark != nil || opt.Interactive, vars: opt.Interactive,
-		icons: map[*icons.Icon]string{}, runes: map[fontKey]map[rune]bool{}}
+		icons: map[*icons.Icon]string{}, runes: map[fontKey]map[rune]bool{}, flows: map[string]float64{}}
 	body := &bytes.Buffer{}
 	r.out = body
 	if !sc.Background.IsZero() {
@@ -104,6 +104,7 @@ type renderer struct {
 	icons map[*icons.Icon]string
 	used  [3]map[themes.Token]bool  // fill, stroke, color classes in auto mode
 	runes map[fontKey]map[rune]bool // the runes each font draws
+	flows map[string]float64        // animation class → dash period
 }
 
 // fontKey is a font at the weight it is declared under. A single-weight
@@ -158,6 +159,9 @@ func (r *renderer) paintAttrs(p scene.Paint) string {
 				parts[i] = num.Fmt(d)
 			}
 			s += fmt.Sprintf(` stroke-dasharray="%s"`, strings.Join(parts, " "))
+			if p.Flow {
+				s += fmt.Sprintf(` class="%s"`, r.flow(p.Dash))
+			}
 		}
 		switch p.Cap {
 		case scene.CapRound:
@@ -173,6 +177,39 @@ func (r *renderer) paintAttrs(p scene.Paint) string {
 		}
 	}
 	return mergeClasses(f + s)
+}
+
+// flowSpeed is how fast an animated edge's dashes move, in pixels per
+// second.
+const flowSpeed = 24
+
+// flow returns the class that animates a dash pattern, moving it one
+// period along the path per cycle so the loop is seamless.
+func (r *renderer) flow(dash []float64) string {
+	period := 0.0
+	for _, d := range dash {
+		period += d
+	}
+	name := "dg-flow-" + strings.ReplaceAll(num.Fmt(period), ".", "_")
+	r.flows[name] = period
+	return name
+}
+
+// flowCSS animates each flow class used, and stops them all for viewers
+// who prefer reduced motion.
+func (r *renderer) flowCSS() string {
+	if len(r.flows) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	names := slices.Sorted(maps.Keys(r.flows))
+	for _, n := range names {
+		p := r.flows[n]
+		fmt.Fprintf(&b, "@keyframes %s{to{stroke-dashoffset:-%s}}\n.%s{animation:%s %ss linear infinite}\n",
+			n, num.Fmt(p), n, n, num.Fmt(p/flowSpeed))
+	}
+	fmt.Fprintf(&b, "@media (prefers-reduced-motion: reduce){.%s{animation:none}}\n", strings.Join(names, ",."))
+	return b.String()
 }
 
 var classRe = regexp.MustCompile(` class="([^"]*)"`)
@@ -478,6 +515,7 @@ func (r *renderer) css(opt Options) (string, error) {
 		b.WriteString(r.palette(&r.t.Palette))
 		fmt.Fprintf(&b, "@media (prefers-color-scheme: dark){\n%s}\n", r.palette(r.t.Dark))
 	}
+	b.WriteString(r.flowCSS())
 	return b.String(), nil
 }
 

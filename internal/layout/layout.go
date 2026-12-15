@@ -136,6 +136,7 @@ type Edge struct {
 	ExitSide  model.Side
 	EnterSide model.Side
 	Rounded   bool    // draw bends with rounded corners
+	Animated  bool    // dashes move from source to target
 	Radius    float64 // corner radius when Rounded
 
 	Color     themes.Color

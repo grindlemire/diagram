@@ -2,6 +2,7 @@ package diagram_test
 
 import (
 	"bytes"
+	"io"
 	"regexp"
 	"strings"
 	"testing"
@@ -69,5 +70,56 @@ func TestEdgeRadiusDrawio(t *testing.T) {
 	}
 	if !strings.Contains(buf.String(), "edgeStyle=orthogonalEdgeStyle;rounded=0;") {
 		t.Errorf("Radius(0) edge is not sharp in draw.io:\n%s", buf.String())
+	}
+}
+
+func TestAnimatedEdge(t *testing.T) {
+	d := diagram.New("t")
+	a, b, c := d.Node("A"), d.Node("B"), d.Node("C")
+	d.Connect(a, b, diagram.Animated)
+	d.Connect(b, c)
+
+	edge, _ := edgeSVG(t, diagram.Animated)
+	if !regexp.MustCompile(`<path [^>]*stroke-dasharray="[^"]+"[^>]*class="[^"]*dg-flow-\d`).MatchString(edge) &&
+		!regexp.MustCompile(`<path [^>]*class="[^"]*dg-flow-\d[^>]*stroke-dasharray=`).MatchString(edge) {
+		t.Errorf("animated edge is not dashed with a flow class:\n%s", edge)
+	}
+
+	var svg, page, drawio bytes.Buffer
+	if err := d.RenderSVG(&svg); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.RenderHTML(&page); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.RenderDrawio(&drawio); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.RenderPNG(io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	embed, err := d.HTMLFragment()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, out := range map[string]string{"svg": svg.String(), "html": page.String(), "embed": string(embed)} {
+		for _, want := range []string{"@keyframes dg-flow-12{to{stroke-dashoffset:-12}}", ".dg-flow-12{animation:dg-flow-12 0.5s linear infinite}", "@media (prefers-reduced-motion: reduce){.dg-flow-12{animation:none}}"} {
+			if !strings.Contains(out, want) {
+				t.Errorf("%s lacks %q", name, want)
+			}
+		}
+	}
+	if n := strings.Count(drawio.String(), "flowAnimation=1"); n != 1 {
+		t.Errorf("draw.io has %d animated edges, want 1", n)
+	}
+
+	plain := diagram.New("t")
+	plain.Connect(plain.Node("A"), plain.Node("B"))
+	var still bytes.Buffer
+	if err := plain.RenderSVG(&still); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(still.String(), "dg-flow") {
+		t.Error("a diagram with no animated edges has flow CSS")
 	}
 }

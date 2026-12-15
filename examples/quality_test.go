@@ -33,8 +33,8 @@ func TestQuality(t *testing.T) {
 	got := map[string]quality.Metrics{}
 	var names []string
 	var table strings.Builder
-	fmt.Fprintf(&table, "\n%-20s %5s %5s %6s %4s %4s %4s %4s %4s %4s %7s %8s %6s %7s\n",
-		"example", "bends", "cross", "ratio", "thru", "lNod", "lOwn", "lTxt", "lbl", "det", "shared", "outLen", "outMax", "route")
+	fmt.Fprintf(&table, "\n%-20s %5s %5s %6s %4s %4s %4s %4s %4s %4s %4s %7s %8s %6s %7s\n",
+		"example", "bends", "cross", "ratio", "jogs", "thru", "lNod", "lOwn", "lTxt", "lbl", "det", "shared", "outLen", "outMax", "route")
 	var total quality.Metrics
 	nratio := 0
 	for _, ex := range examples.All() {

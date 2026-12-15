@@ -10,8 +10,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"text/template"
+	"time"
 )
 
 // A target is the package whose diagram functions are rendered.
@@ -101,7 +103,7 @@ func removeRunner(dir string) {
 	os.Remove(filepath.Dir(dir)) // only succeeds when empty
 }
 
-// A run is one go run of a generated runner.
+// A run is one build and run of a generated runner.
 type run struct {
 	Report *report // nil if the runner did not get as far as writing it
 	Output string  // combined go and program output: compiler errors, prints, panics
@@ -120,10 +122,12 @@ func (r *run) Failed() bool {
 	return false
 }
 
-// execRunner writes src as dir/main.go and runs it with go run from the
-// target package's directory, so compiler errors and the library's
-// file:line positions are relative to it, as they are under go test. The
-// runner writes formats into outDir.
+// execRunner writes src as dir/main.go, builds it from the target
+// package's directory, so compiler errors and the library's file:line
+// positions are relative to it as they are under go test, and runs it. The
+// runner writes formats into outDir. The runner binary is run directly,
+// not through go run, so cancelling ctx stops the diagram functions
+// themselves.
 func execRunner(ctx context.Context, t *target, dir string, src []byte, outDir string, formats []string) (*run, error) {
 	main := filepath.Join(dir, "main.go")
 	if err := os.WriteFile(main, src, 0o644); err != nil {
@@ -135,12 +139,37 @@ func execRunner(ctx context.Context, t *target, dir string, src []byte, outDir s
 	if err != nil {
 		rel = main
 	}
-	cmd := exec.CommandContext(ctx, "go", "run", rel,
+	bin := filepath.Join(dir, "runner")
+	if runtime.GOOS == "windows" {
+		bin += ".exe"
+	}
+
+	var out bytes.Buffer
+	build := exec.CommandContext(ctx, "go", "build", "-o", bin, rel)
+	build.Dir = t.Dir
+	build.Stdout, build.Stderr = &out, &out
+	if err := build.Run(); err != nil {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		var exitErr *exec.ExitError
+		if !errors.As(err, &exitErr) {
+			return nil, fmt.Errorf("go build: %v", err)
+		}
+		r := &run{Output: cleanOutput(out.String())}
+		if r.Output == "" {
+			r.Output = err.Error()
+		}
+		return r, nil
+	}
+
+	cmd := exec.CommandContext(ctx, bin,
 		"-out", outDir, "-formats", strings.Join(formats, ","), "-report", reportPath)
 	cmd.Dir = t.Dir
-	var out bytes.Buffer
-	cmd.Stdout = &out
-	cmd.Stderr = &out
+	cmd.Stdout, cmd.Stderr = &out, &out
+	// If the diagram functions started processes that hold the output
+	// open, stop waiting for them soon after the runner is killed.
+	cmd.WaitDelay = time.Second
 	err = cmd.Run()
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
@@ -155,7 +184,7 @@ func execRunner(ctx context.Context, t *target, dir string, src []byte, outDir s
 	}
 	var exitErr *exec.ExitError
 	if err != nil && !errors.As(err, &exitErr) {
-		return nil, fmt.Errorf("go run: %v", err)
+		return nil, fmt.Errorf("running the diagrams: %v", err)
 	}
 	if r.Report == nil && r.Output == "" && err != nil {
 		r.Output = err.Error()

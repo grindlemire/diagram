@@ -281,6 +281,69 @@ func TestWatchLiveReload(t *testing.T) {
 	assertNoRunner(t, root)
 }
 
+const hangSrc = `package pkg
+
+import (
+	"os"
+	"time"
+
+	dg "github.com/grindlemire/diagram"
+)
+
+// Stuck never returns, like a diagram function caught in a loop.
+func Stuck() *dg.Diagram {
+	os.WriteFile(os.Getenv("DIAGRAM_HANG_MARKER"), nil, 0o644)
+	time.Sleep(time.Hour)
+	return nil
+}
+`
+
+// A diagram function that never returns doesn't stop watch: saving a fix
+// cancels the stuck run and starts a new one.
+func TestWatchRecoversFromHang(t *testing.T) {
+	root := tempModule(t)
+	t.Chdir(root)
+	marker := filepath.Join(t.TempDir(), "hung")
+	t.Setenv("DIAGRAM_HANG_MARKER", marker)
+	writeFiles(t, root, map[string]string{"pkg/stuck.go": hangSrc})
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	var stdout, stderr syncBuffer
+	exited := make(chan int, 1)
+	go func() { exited <- runCLI(ctx, []string{"watch", "./pkg"}, &stdout, &stderr) }()
+
+	urlRE := regexp.MustCompile(`serving (http://127\.0\.0\.1:\d+)/`)
+	var base string
+	waitFor(t, "the server URL", func() bool {
+		m := urlRE.FindStringSubmatch(stdout.String())
+		if m != nil {
+			base = m[1]
+		}
+		return m != nil
+	}, &stdout, &stderr)
+	events := openEvents(t, ctx, base)
+	waitFor(t, "the stuck diagram function to run", func() bool {
+		_, err := os.Stat(marker)
+		return err == nil
+	}, &stdout, &stderr)
+
+	os.Remove(filepath.Join(root, "pkg", "stuck.go"))
+	writeFiles(t, root, map[string]string{"pkg/flow.go": strings.Replace(flowSrc, `"API"`, `"Recovered"`, 1)})
+	until(t, events, 0, base+"/d/payments-flow", "<svg", "Recovered")
+
+	cancel()
+	select {
+	case code := <-exited:
+		if code != 0 {
+			t.Errorf("watch exited %d: %s", code, stderr.String())
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("watch did not exit after cancel")
+	}
+	assertNoRunner(t, root)
+}
+
 // openEvents connects to the event stream and returns the generations it
 // announces.
 func openEvents(t *testing.T, ctx context.Context, base string) <-chan int {

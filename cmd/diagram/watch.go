@@ -113,23 +113,40 @@ type event struct {
 }
 
 // loop runs once, then again whenever the package's files change, until
-// ctx is done.
+// ctx is done. A change during a run cancels it and starts another, so a
+// diagram function that never returns is stopped by saving a fix.
 func (w *watcher) loop(ctx context.Context) {
 	prev := w.fingerprint()
-	w.rebuild(ctx)
+	stop := w.start(ctx)
 	tick := time.NewTicker(pollInterval)
 	defer tick.Stop()
 	for {
 		select {
 		case <-ctx.Done():
+			stop()
 			return
 		case <-tick.C:
 		}
-		// Taken before the run, so edits made during it trigger another.
 		if fp := w.fingerprint(); fp != prev {
 			prev = fp
-			w.rebuild(ctx)
+			stop()
+			stop = w.start(ctx)
 		}
+	}
+}
+
+// start rebuilds in the background. stop cancels the rebuild if it is
+// still going and waits for it to end.
+func (w *watcher) start(ctx context.Context) (stop func()) {
+	ctx, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		w.rebuild(ctx)
+	}()
+	return func() {
+		cancel()
+		<-done
 	}
 }
 
@@ -381,10 +398,12 @@ func (w *watcher) serveEvents(rw http.ResponseWriter, r *http.Request) {
 	h.Set("Content-Type", "text/event-stream")
 	h.Set("Cache-Control", "no-store")
 	h.Set("X-Accel-Buffering", "no")
+	// gen first: the page clears its status on gen, so building must come
+	// after it to stay shown.
+	fmt.Fprintf(rw, "retry: 1000\nevent: gen\ndata: %d\n\n", cur.Gen)
 	if cur.Building {
 		fmt.Fprint(rw, "event: building\ndata: \n\n")
 	}
-	fmt.Fprintf(rw, "retry: 1000\nevent: gen\ndata: %d\n\n", cur.Gen)
 	fl.Flush()
 	ping := time.NewTicker(15 * time.Second)
 	defer ping.Stop()

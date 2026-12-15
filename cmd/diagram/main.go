@@ -20,7 +20,7 @@
 // be package main, because the command imports it.
 //
 // To run the functions, diagram generates a small main package in
-// .diagram/ at the root of the package's module, runs it with go run and
+// .diagram/ at the root of the package's module, builds and runs it, and
 // deletes it afterwards (watch keeps it until it exits). Add .diagram/ to
 // your .gitignore.
 package main

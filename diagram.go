@@ -26,6 +26,7 @@ package diagram
 
 import (
 	"errors"
+	"sync"
 
 	"github.com/grindlemire/diagram/internal/layout"
 	"github.com/grindlemire/diagram/internal/model"
@@ -35,9 +36,12 @@ import (
 // Diagram is a diagram under construction. Its top level lays children out
 // left to right, or top to bottom with the Vertical option.
 //
-// A Diagram is not safe for concurrent use while it is being built.
+// A Diagram is not safe for concurrent use while it is being built. Once
+// built, it can be validated and rendered from many goroutines at once.
 type Diagram struct {
 	m *model.Diagram
+	// mu serializes layout, which assigns element IDs in the model.
+	mu sync.Mutex
 }
 
 func init() {
@@ -243,6 +247,8 @@ func (d *Diagram) Legend(title string, opts ...GroupOption) *Column {
 // (such as overlapping Canvas children), joined with errors.Join, or nil.
 // Rendering also routes edges, which can find further problems.
 func (d *Diagram) Validate() error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
 	_, lerr := layout.Layout(d.m, d.m.Theme)
 	return errors.Join(append(append(append([]error{}, d.m.Errs()...), pipeline.Glyphs(d.m)...), lerr)...)
 }

@@ -136,6 +136,8 @@ var FontByName interface {
 
 // lay validates the diagram, then lays it out and routes its edges.
 func (d *Diagram) lay(cfg renderConfig) (*layout.Result, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
 	t := d.m.Theme
 	if cfg.theme != nil {
 		t = cfg.theme

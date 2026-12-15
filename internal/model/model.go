@@ -449,7 +449,7 @@ func (d *Diagram) Finalize() {
 		seen := map[string]int{}
 		for i, c := range e.Children {
 			if c.ExplicitID != "" {
-				c.ID = c.ExplicitID
+				setID(&c.ID, c.ExplicitID)
 			} else {
 				seg := Slug(c.Label)
 				if seg == "" {
@@ -459,7 +459,7 @@ func (d *Diagram) Finalize() {
 				if n := seen[seg]; n > 1 {
 					seg = fmt.Sprintf("%s-%d", seg, n)
 				}
-				c.ID = unique(prefix+seg, used)
+				setID(&c.ID, unique(prefix+seg, used))
 			}
 			walk(c, c.ID+"/")
 		}
@@ -467,13 +467,21 @@ func (d *Diagram) Finalize() {
 	walk(d.Root, "")
 	for _, e := range d.Edges {
 		if e.ExplicitID != "" {
-			e.ID = e.ExplicitID
+			setID(&e.ID, e.ExplicitID)
 			continue
 		}
 		if e.From == nil || e.To == nil {
 			continue
 		}
-		e.ID = unique("edge:"+e.From.ID+"->"+e.To.ID, used)
+		setID(&e.ID, unique("edge:"+e.From.ID+"->"+e.To.ID, used))
+	}
+}
+
+// setID writes id only if it changed, so finalizing an unchanged diagram
+// again only reads it, and renders already painting it don't race.
+func setID(dst *string, id string) {
+	if *dst != id {
+		*dst = id
 	}
 }
 
